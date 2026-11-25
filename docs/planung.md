@@ -150,6 +150,19 @@ Flashen auf Hardware nur nach Ansage.
   (`src/web/index_html.h`, Eintrag `radio.fem.txgain`) und in der Konsolen-Autovervollständigung streichen;
   wieder aufnehmen, sobald Upstream es für die V4.3 umsetzt (beim nächsten MeshCore-Update prüfen).
 - Wenn 0.10.1 bewährt ist (Promote): README „Bekannte Probleme“ und Admin-Guide §8 bereinigen.
+- **Akku-Erkennung flattert** (User, 2026-11-25; Befund auf dem Testgerät mit Akku, 0.12.0): Im Ereignis-Log
+  wechselt der Zustand ständig „AKKU vorhanden“ ↔ „kein AKKU (Spannung schwankt (Lader ohne Akku))“ – 114 Wechsel
+  in ~2,5 Tagen (≈ 8 % aller Log-Zeilen), auch bei sicher vorhandenem Akku (3,6–4,05 V, sowohl beim Laden als
+  auch beim Entladen). Ursache vermutlich: Senden (LoRa/WLAN) zieht die Akkuspannung kurz herunter, einzelne
+  Messungen reißen `SPREAD_MV` = 250 mV im 1-min-Fenster; `DEBOUNCE` = 3 reicht nicht.
+  Fix-Ideen (`src/BatteryLogic.*`, Host-Test `test/host/battery_test.cpp` erweitern):
+  asymmetrische Hysterese – aus *vorhanden* nach *kein Akku (schwankt)* erst nach deutlich längerer Zeit
+  (z. B. ≥ 5 min durchgehend) wechseln, *zu niedrig/zu hoch* weiter schnell; Spread robust gegen Ausreißer
+  (z. B. ohne Min/Max oder Median-basiert); ggf. Messungen während TX verwerfen. Zustandswechsel im Ereignis-Log
+  höchstens 1× je N Minuten melden. Vorher am Gerät die tatsächlichen Einbrüche messen (`/api/status` → `battery.spread_mv` bzw. Einzelwerte
+mitloggen), dann Testfall daraus nachbauen.
+  Hinweis: Am selben Gerät gab es 11-22/-24 außerdem Brownouts – Ursache dort die ausgefallene/zu schwache
+  USB-Versorgung (Akku leer gelaufen), nicht die Firmware.
 
 ## Hardware-Stand
 
