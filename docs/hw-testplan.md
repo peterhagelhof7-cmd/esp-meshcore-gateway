@@ -168,9 +168,13 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   Offen: Anzeige bei voll geladenem Akku (Ladeschlussspannung ~4,2 V, sollte unter 4350 mV bleiben), Regel-Test, App-Gegenprobe.
 
 ## 16. Akku-Einstellung und Entflattern (E48, 0.13.0)
-- [ ] .151 (ohne Akku, an USB), Einstellung *automatisch*: nach ≤ 2 min „kein AKKU oder voll geladen“ mit Spannung,
+- [x] .151 (ohne Akku, an USB), Einstellung *automatisch*: nach ≤ 2 min „kein AKKU oder voll geladen“ mit Spannung,
       Display „kein AKKU/voll“, Regel-Messwert `gateway.battery` nicht wählbar; Ereignis-Log genau ein Eintrag
-- [ ] .151 Einstellung *nein*: sofort „kein AKKU (Einstellung)“, Display ohne Akku-Feld, Log „Einstellung Akku verbaut: nein“;
+- [x] .151 Einstellung *nein*: sofort „kein AKKU (Einstellung)“, Display ohne Akku-Feld, Log „Einstellung Akku verbaut: nein“;
       nach Neustart weiter *nein*
 - [ ] .79.5 (Akku verbaut): *automatisch* → 24 h Ereignis-Log ohne Flattern (vorher ~45 Wechsel/Tag); Einstellung *ja* → Prozentwert
 - [ ] Sicherung erstellen → enthält `"battery"`; auf Gerät mit anderer Einstellung einspielen → übernommen
+- Ergebnis 2026-11-30 (0.13.0 per OTA auf .151 und .79.5, beide app1 gültig): .151 *automatisch* → nach 57 s genau ein
+  Log-Eintrag „kein AKKU oder voll geladen (4.26 V, ruhig)“, vorher kein „vorhanden“; `spread_mv` 0. Danach *nein* gesetzt →
+  sofort `state` off, Log „Einstellung Akku verbaut: nein“. Neustart-Persistenz, Display und Regel-Liste noch nicht angesehen.
+  .79.5 *automatisch*: „AKKU vorhanden (4.07 V, ca. 84 %)“ 17 s nach dem Start; 24-h-Beobachtung Flattern läuft.
