@@ -979,3 +979,31 @@ Das Gateway trägt sich und die von ihm gehörten Repeater/Room-Server selbst in
 
 **Verifikation:** Build V4 grün (Flash 24,1 %, +~180 KB durch mbedTLS/HTTPS). R8-Build und Hardware-Test stehen aus;
 nicht geflasht, nicht released.
+
+## E48 – Akku: Einstellung „Akku verbaut“, Zustand „kein AKKU oder voll geladen“, Entflattern (2026-11-30, User: „ja, bau punkt 1 bis 3 prüfe vorher ob es einen status pin gibt“), 0.13.0
+
+Anlass: Das neue .151-Board (Heltec V4, ohne Akku, an USB) meldete „AKKU vorhanden, 4,26 V, 100 %“. Das alte Board
+lag ohne Akku bei 4,38 V (über der Grenze 4,35 V → korrekt „kein AKKU“). Die Ruhespannung des Ladeausgangs ohne Akku
+ist also boardabhängig und von einem vollen Akku an USB nicht zu unterscheiden. Dazu der Befund vom 11-24 (.79.5 mit
+Akku): 114 Wechsel „vorhanden“ ↔ „kein AKKU (schwankt)“ in ~2,5 Tagen.
+
+- **Status-Pin geprüft:** Laderegler CN3165 (Schaltplan HTIT-WB32LAF V4.3, U4). Sein CHRG-Ausgang treibt nur LED3
+  (weiß, R34 330 Ω) und ist an keinen GPIO geführt; DONE ebenfalls nicht. Pin-Tabelle des Datenblatts V4.2 nennt nur
+  VBAT_Read (GPIO1) und ADC_Ctrl (GPIO37). → keine Hardware-Erkennung möglich.
+- **Einstellung „Akku verbaut“** (NVS `gw/bat_mode`: 0 auto, 1 ja, 2 nein; `POST /api/battery mode=auto|yes|no`;
+  `/api/status` → `battery.mode`; UI System → Akku; in der Sicherung als `battery`). *nein* → Zustand `off`
+  („kein AKKU (Einstellung)“, Display ohne Akku-Feld, kein Regel-Messwert). *ja* → immer `present` mit Prozent.
+  Wirkt ohne Neustart (Übernahme im loopTask mit der nächsten Messung).
+- **Zustand „kein AKKU oder voll geladen“** (`full_or_none`, nur automatisch): volles Fenster, Mittel ≥ 4,15 V und
+  bereinigte Schwankung ≤ 40 mV, nach 12 Messungen in Folge (1 min); verlassen erst unter 4,12 V bzw. über 80 mV.
+  Kein Prozentwert, kein Regel-Messwert. Startet das Gerät in diesem Bereich, fällt die erste Entscheidung erst mit
+  vollem Fenster (kein kurzes „vorhanden“ im Log).
+- **Entflattern:** Schwankung im Fenster ohne die je 2 extremsten Werte (ab 8 Messungen; ab 4: je 1);
+  „vorhanden“ → „kein AKKU (schwankt)“ erst nach 60 Bewertungen in Folge (5 min). *zu hoch/zu niedrig* weiter nach 3
+  (Abziehen bleibt schnell sichtbar). Ereignis-Log höchstens alle 10 min; der dann gültige Zustand wird nachgetragen,
+  mit Zahl der Wechsel dazwischen.
+- Grenzwerte in `src/BatteryLogic.h`.
+
+**Verifikation:** Host-Test `battery_test` 37/37 (u. a. Sendeeinbrüche ohne Flattern, Abziehen erst nach ≥ 5 min,
+4,26 V ruhig → full_or_none ohne Zwischenzustand, voller Akku → USB weg → vorhanden, .79.5-Muster 4,07 V bleibt
+vorhanden, Welle um 4,15 V, Einstellung nein/ja/auto). UI-Test gegen Mock. Auf Hardware noch nicht geprüft.

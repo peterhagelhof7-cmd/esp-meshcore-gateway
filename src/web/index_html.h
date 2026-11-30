@@ -474,6 +474,12 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padd
 </section>
 
 <section style="margin-top:16px">
+<h2>Akku</h2>
+<div class="row"><label for="batMode" style="margin:0">Akku verbaut</label><select id="batMode" style="width:auto"><option value="auto">automatisch erkennen</option><option value="yes">ja</option><option value="no">nein</option></select><button type="button" class="sec" id="batSave">Übernehmen</button><span class="msg" id="batMsg" style="margin:0"></span></div>
+<p class="hint">Ohne Akku liefert der Laderegler je nach Platine eine Spannung, die wie ein voll geladener Akku aussieht – dann zeigt „automatisch“ nur „kein AKKU oder voll geladen“. Mit „ja“ oder „nein“ gibt es kein Raten: „nein“ blendet die Akku-Anzeige aus (Status-Seite: „kein AKKU (Einstellung)“, Display ohne Akku-Feld, kein Messwert für Regeln), „ja“ zeigt immer Spannung und Ladezustand.</p>
+</section>
+
+<section style="margin-top:16px">
 <h2>Öffentliche Karte</h2>
 <dl>
 <dt>Upload-Schlüssel</dt><dd><span class="mono" id="mapKey">–</span></dd>
@@ -510,7 +516,7 @@ function show(v){
   if(v==='status'){lastNb=Date.now();loadNeighbors()}
   if(v==='channels')loadChannels();
   if(v==='sm'){smLoad();zbLoad()}
-  if(v==='wifi'){lgLoad();akLoad();mapLoad()}
+  if(v==='wifi'){lgLoad();akLoad();mapLoad();batLoad()}
   tick();
 }
 window.onhashchange=()=>show(location.hash.slice(1));
@@ -550,8 +556,11 @@ async function refresh(){
     set('g_psram',gw.psram_total?kb(gw.psram_total-gw.psram_free)+' von '+kb(gw.psram_total)+' KB belegt ('+Math.round(100*(gw.psram_total-gw.psram_free)/gw.psram_total)+' %, frei min. '+kb(gw.psram_min_free)+' KB)':null);
     set('g_chip',typeof j.gateway.chip_temp_c==='number'?j.gateway.chip_temp_c.toFixed(1)+' °C':null);
     const bt=j.gateway.battery;
-    set('g_bat',!bt?null:bt.state==='present'?bt.text+' · '+(bt.mv/1000).toFixed(2).replace('.',',')+' V'+(bt.percent!==null?' (ca. '+bt.percent+' %)':'')
-      :bt.state==='absent'?bt.text+(bt.reason?' ('+bt.reason+')':''):bt.text+' …');
+    const btV=bt?(bt.mv/1000).toFixed(2).replace('.',',')+' V':'';
+    set('g_bat',!bt?null:bt.state==='present'?bt.text+' · '+btV+(bt.percent!==null?' (ca. '+bt.percent+' %)':'')
+      :bt.state==='absent'?bt.text+(bt.reason?' ('+bt.reason+')':'')
+      :bt.state==='full_or_none'?bt.text+' · '+btV+' (ruhig; Einstellung unter System → Akku)'
+      :bt.state==='off'?bt.text:bt.text+' …');
     set('fw_ver',j.gateway.version+' (MeshCore '+n.firmware+')');set('fw_proj',j.gateway.project);
     set('fw_part',j.gateway.partition+' · '+j.gateway.image_state);
     $('wifiPill').textContent=(modes[w.mode]||w.mode)+' · '+w.ip;
@@ -1597,7 +1606,7 @@ $('bkDown').onclick=async()=>{
     smc.devices.forEach(d=>{if(d.pass==='***')d.pass=''});   // ohne Haken: Passwort leer lassen
     const file={format:'meshcore-gateway-backup',version:2,created:new Date().toISOString(),secrets:withKey,
       node:st.node.name,pubkey:st.node.pubkey,meshcore:st.node.firmware,gateway:st.gateway.version,commands:cmds,channels:chs,sensormeter:smc,
-      gw:{hostname:ex.hostname,wifi:ex.wifi},zabbix:ex.zabbix};
+      gw:{hostname:ex.hostname,wifi:ex.wifi},zabbix:ex.zabbix,battery:ex.battery};
     if(withKey)file.adminPassword=ex.adminPassword;
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(file,null,2)],{type:'application/json'}));
@@ -1606,7 +1615,7 @@ $('bkDown').onclick=async()=>{
     $('bkMsg').textContent=cmds.length+' Befehle, '+chs.length+' Kanäle, '+ex.acl.length+' ACL-Einträge gesichert'+(withKey?' (mit Schlüssel und Passwörtern!)':'');$('bkMsg').className='msg ok';
   }catch(e){$('bkMsg').textContent='Backup fehlgeschlagen: '+e.message;$('bkMsg').className='msg bad'}
 };
-let bkCmds=null,bkChannels=[],bkSm=null,bkGw=null,bkAdm='',bkZbx=null;
+let bkCmds=null,bkChannels=[],bkSm=null,bkGw=null,bkAdm='',bkZbx=null,bkBat='';
 $('bkFile').onchange=async e=>{
   bkCmds=null;$('bkRestore').disabled=true;$('bkOut').hidden=true;$('bkOpts').hidden=true;
   const f=e.target.files[0];if(!f)return;
@@ -1621,6 +1630,7 @@ $('bkFile').onchange=async e=>{
     bkGw=(j.gw&&j.gw.wifi&&j.gw.wifi.ssid)?j.gw:null;
     bkAdm=typeof j.adminPassword==='string'?j.adminPassword:'';
     bkZbx=(j.zabbix&&typeof j.zabbix==='object')?j.zabbix:null;   // ab 0.9.0
+    bkBat=['auto','yes','no'].includes(j.battery)?j.battery:'';   // ab 0.13.0
     // WLAN nur anbieten, wenn das Passwort drin ist oder die SSID gleich bleibt
     const st=await (await fetch('/api/status',{cache:'no-store'})).json().catch(()=>null);
     const wifiOk=bkGw&&(typeof bkGw.wifi.pass==='string'||(st&&st.wifi&&st.wifi.ssid===bkGw.wifi.ssid));
@@ -1663,6 +1673,9 @@ $('bkRestore').onclick=async()=>{
     if(bkZbx){   // Zabbix-Weiterleitung (E41)
       const r=await fetch('/api/zbx/save',{method:'POST',body:new URLSearchParams({json:JSON.stringify(bkZbx)})});
       if(!r.ok)bad++;
+    }
+    if(bkBat){   // Akku verbaut (E48)
+      try{await postForm('/api/battery',{mode:bkBat})}catch(e){bad++}
     }
     let tail='';
     if(adm||wifi){   // zuletzt: danach gilt der alte Login nicht mehr bzw. Neustart
@@ -1707,6 +1720,14 @@ function akUi(){
 }
 function akTake(j){akKey=j.key||'';akSend=j.sendChannel||'';if(j.sendPerHour)$('akPerH').textContent=j.sendPerHour;akUi();akSendFill()}
 async function akLoad(){try{akTake(await (await fetch('/api/apikey',{cache:'no-store'})).json())}catch(e){}}
+/* ---------- Akku verbaut (E48) ---------- */
+async function batLoad(){try{const j=await (await fetch('/api/status',{cache:'no-store'})).json();
+  const m=j.gateway&&j.gateway.battery&&j.gateway.battery.mode;if(m&&document.activeElement!==$('batMode'))$('batMode').value=m}catch(e){}}
+$('batSave').onclick=async()=>{
+  try{const j=await postForm('/api/battery',{mode:$('batMode').value});$('batMode').value=j.mode;
+    $('batMsg').textContent='Übernommen';$('batMsg').className='msg ok'}
+  catch(e){$('batMsg').textContent=e.message;$('batMsg').className='msg bad'}
+};
 /* ---------- Öffentliche Karte (E47) ---------- */
 const mapUpTxt=s=>s===1?'✓':s===2?'Fehler':'–';
 function mapTake(j){

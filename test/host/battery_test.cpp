@@ -63,18 +63,49 @@ int main() {
     check("0,12 V: kein AKKU (zu niedrig)", m.state() == State::Absent && m.reason() == Reason::TooLow, st(m));
   }
 
-  // Entprellen: ein einzelner Ausreißer kippt den Zustand nicht, Abziehen schon
+  // Entprellen (E48): ein einzelner Ausreißer zählt gar nicht (bereinigte Schwankung)
   {
     Monitor m;
     for (int i = 0; i < 12; i++) m.add(3950);
-    m.add(4300);   // Spread 350 -> Kandidat "kein AKKU", erst 1×
-    check("Ausreißer 1×: bleibt vorhanden", m.state() == State::Present, st(m));
-    m.add(3950);   // Ausreißer noch im Fenster -> 2×
-    check("Ausreißer 2×: bleibt vorhanden", m.state() == State::Present, st(m));
-    m.add(3950);   // 3× -> Wechsel
-    check("Ausreißer 3× im Fenster: kein AKKU", m.state() == State::Absent, st(m));
-    for (int i = 0; i < 12; i++) m.add(3950);   // Ausreißer aus dem Fenster
+    m.add(3600);   // Sende-Einbruch
+    for (int i = 0; i < 11; i++) m.add(3950);
+    check("einzelner Einbruch: bleibt vorhanden", m.state() == State::Present, st(m));
+    check("bereinigte Schwankung ignoriert Einzelwert", m.spreadMv() == 0, std::to_string(m.spreadMv()));
+  }
+  // Flattern (Befund .79.5, 11-24): wiederholte Einbrüche beim Senden -> bleibt vorhanden
+  {
+    Monitor m;
+    for (int i = 0; i < 12; i++) m.add(3900);
+    int wechsel = 0;
+    State prev = m.state();
+    for (int i = 0; i < 2000; i++) {
+      uint16_t v = 3900 - (i % 50) / 5;          // langsame Entladung
+      if (i % 17 == 0) v -= 320;                 // Messung fällt in einen Sendevorgang
+      if (i % 23 == 0) v -= 290;                 // (.79.5: ~1 Paket je 110 s, Messung alle 5 s)
+      if (i % 97 == 0) v += 300;                 // gelegentlicher Ausreißer nach oben
+      m.add(v);
+      if (m.state() != prev) { wechsel++; prev = m.state(); }
+    }
+    check("Akku unter Sendelast: kein Flattern", wechsel == 0 && m.state() == State::Present,
+          std::to_string(wechsel) + " Wechsel, " + st(m));
+  }
+  // Aus "vorhanden" wegen Schwankung erst nach 5 min durchgehend
+  {
+    Monitor m;
+    for (int i = 0; i < 12; i++) m.add(3950);
+    const uint16_t seq[] = {4200, 3600, 4400, 2900, 4300, 4100, 3200};
+    int n = 0;
+    while (m.state() == State::Present && n < 200) { m.add(seq[n % 7]); n++; }
+    check("Akku abgezogen (springt): kein AKKU erst nach >= 5 min", m.state() == State::Absent && n >= DEBOUNCE_UNSTABLE,
+          std::to_string(n) + " Messungen");
+    for (int i = 0; i < 12; i++) m.add(3950);
     check("danach wieder ruhig: AKKU vorhanden", m.state() == State::Present, st(m));
+  }
+  {
+    Monitor m;
+    for (int i = 0; i < 12; i++) m.add(3950);
+    for (int i = 0; i < 12; i++) m.add(4480);   // abgezogen, Ladeausgang zu hoch
+    check("abgezogen (zu hoch): schnell kein AKKU", m.state() == State::Absent && m.reason() == Reason::TooHigh, st(m));
   }
   {
     Monitor m;
@@ -82,6 +113,56 @@ int main() {
     check("Start ohne Akku", m.state() == State::Absent, st(m));
     for (int i = 0; i < 20; i++) m.add(3980);   // Akku angesteckt
     check("Akku angesteckt: nach Fensterwechsel vorhanden", m.state() == State::Present, st(m));
+  }
+
+  // E48: ruhig um 4,26 V (neues .151-Board ohne Akku) -> "kein AKKU oder voll"
+  {
+    Monitor m;
+    bool sawPresent = false;
+    for (int i = 0; i < 30; i++) {
+      m.add(4262 + (i % 3) * 6);
+      if (m.state() == State::Present) sawPresent = true;
+    }
+    check("4,26 V ruhig: kein AKKU oder voll", m.state() == State::FullOrNone, st(m));
+    check("4,26 V ruhig: vorher nie kurz 'vorhanden'", !sawPresent);
+    check("Key full_or_none", std::string(stateKey(m.state())) == "full_or_none");
+  }
+  {
+    Monitor m;   // voller Akku, dann USB weg -> entlädt -> wieder vorhanden
+    for (int i = 0; i < 30; i++) m.add(4200);
+    check("voller Akku an USB: kein AKKU oder voll", m.state() == State::FullOrNone, st(m));
+    for (int i = 0; i < 20; i++) m.add(4050);
+    check("USB weg, Akku entlädt: AKKU vorhanden", m.state() == State::Present, st(m));
+  }
+  {
+    Monitor m;   // .79.5-Muster: Akku lädt bei ~4,05 V -> bleibt vorhanden
+    for (int i = 0; i < 40; i++) m.add(4069);
+    check("Akku 4,07 V ruhig: vorhanden (unter FULL_MV)", m.state() == State::Present, st(m));
+  }
+  {
+    Monitor m;   // Hysterese: kleine Welle um FULL_MV kippt nicht hin und her
+    for (int i = 0; i < 30; i++) m.add(4160);
+    int wechsel = 0; State prev = m.state();
+    for (int i = 0; i < 200; i++) { m.add(i % 2 ? 4140 : 4170); if (m.state() != prev) { wechsel++; prev = m.state(); } }
+    check("Welle um 4,15 V: höchstens ein Wechsel", wechsel <= 1, std::to_string(wechsel));
+  }
+
+  // E48: Einstellung "Akku verbaut"
+  {
+    Monitor m;
+    m.setMode(Mode::No);
+    for (int i = 0; i < 20; i++) m.add(3900);
+    check("Einstellung nein: aus", m.state() == State::Disabled && std::string(stateKey(m.state())) == "off", st(m));
+    m.setMode(Mode::Yes);
+    check("Einstellung ja: sofort vorhanden", m.state() == State::Present, st(m));
+    for (int i = 0; i < 20; i++) m.add(4480);
+    check("Einstellung ja: bleibt vorhanden trotz 4,48 V", m.state() == State::Present, st(m));
+    m.setMode(Mode::Auto);
+    check("zurück auf automatisch: neu prüfen", m.state() == State::Checking, st(m));
+    m.add(4480);
+    check("automatisch: entscheidet mit vorhandenem Fenster", m.state() == State::Absent, st(m));
+    Mode md;
+    check("modeFromKey", modeFromKey("no", md) && md == Mode::No && !modeFromKey("x", md));
   }
 
   // Texte

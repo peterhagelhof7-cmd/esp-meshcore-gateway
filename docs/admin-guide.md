@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.12.0, MeshCore 1.18.0.
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.13.0, MeshCore 1.18.0.
 
 **Inhalt**
 
@@ -56,6 +56,16 @@ Firmware-Update aufspielen: beide prüfen das Board.
   geschrieben. **An USB** zeigt die Spannung die Ladespannung, der Ladezustand ist dann zu hoch – aussagekräftig ist
   er im Akkubetrieb. Abweichung der Messung ca. ±0,1 V; abgleichen mit Multimeter und Konsole
   `set adc.multiplier <Wert>` (Standard 5,42).
+- **Einstellung „Akku verbaut“ (ab 0.13.0, System → Akku):** *automatisch erkennen* (Standard), *ja* oder *nein*.
+  Je nach Platine liefert der Laderegler ohne Akku eine ruhige Spannung um 4,25 V – genau wie ein voll geladener
+  Akku an USB. Die automatische Erkennung zeigt dann „kein AKKU oder voll geladen“ (kein Prozentwert, kein Messwert
+  für Regeln). Wer weiß, ob ein Akku verbaut ist, stellt es fest ein: *nein* blendet die Akku-Anzeige aus (Status
+  „kein AKKU (Einstellung)“, Display ohne Akku-Feld, kein Regel-Messwert), *ja* zeigt immer Spannung und Ladezustand.
+  Die Einstellung steht in der Sicherung. Einen Lade-Status-Pin gibt es auf der V4 nicht (die CHRG-Leitung des
+  Ladereglers treibt nur die Lade-LED).
+- **Stabilere Anzeige (ab 0.13.0):** Einzelne Spannungseinbrüche beim Senden zählen nicht mehr; von „AKKU vorhanden“
+  nach „kein AKKU (schwankt)“ wechselt die Anzeige erst nach 5 min durchgehender Schwankung. Zustandswechsel stehen
+  höchstens alle 10 min im Ereignis-Log (dazwischen liegende Wechsel werden mitgezählt).
 - **Taste PRG:** schaltet das Display ein und blättert die Seiten. Ein langer Druck schaltet das Gateway **nicht**
   aus (ohne Akku wäre es sonst nur durch Stromtrennung zurückzuholen).
 - **Ohne Display / mit TFT:** Läuft genauso, nur die Anzeige fehlt (TFT bleibt dunkel). Die IP steht dann im Router,

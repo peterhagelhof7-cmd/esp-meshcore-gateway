@@ -125,7 +125,9 @@ static void handleStatus(AsyncWebServerRequest* req) {
     j += String(b.spreadMv);
     j += ",\"percent\":";
     j += b.percent >= 0 ? String(b.percent) : String("null");
-    j += "}";
+    j += ",\"mode\":\"";
+    j += batt::modeKey(b.mode);   // Einstellung "Akku verbaut" (E48)
+    j += "\"}";
   }
   j += ",\"project\":\"";
   j += ota_update::projectId();
@@ -506,6 +508,19 @@ static void handleMapGet(AsyncWebServerRequest* req) {
   if (!checkAuth(req)) return;
   req->send(200, "application/json", map_uploader::statusJson());
 }
+// Einstellung "Akku verbaut" (E48): mode = auto | yes | no
+static void handleBatteryPost(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  String k = formParam(req, "mode");
+  batt::Mode m;
+  if (!batt::modeFromKey(k.c_str(), m)) {
+    req->send(400, "application/json", "{\"error\":\"mode = auto, yes oder no\"}");
+    return;
+  }
+  battery::setMode(m);
+  req->send(200, "application/json", String("{\"ok\":true,\"mode\":\"") + batt::modeKey(m) + "\"}");
+}
+
 static void handleMapPost(AsyncWebServerRequest* req) {
   if (!checkAuth(req)) return;
   String action = formParam(req, "action");
@@ -845,7 +860,9 @@ static void handleBackupExtra(AsyncWebServerRequest* req) {
   sm::toJson(j, !secrets);
   j += ",\"zabbix\":";
   zbx_fwd::configJson(j);
-  j += '}';
+  j += ",\"battery\":\"";
+  j += batt::modeKey(battery::get().mode);   // ab 0.13.0 (E48)
+  j += "\"}";
   req->send(200, "application/json", j);
 }
 
@@ -1090,6 +1107,7 @@ void web_ui::begin() {
   server.on(AsyncURIMatcher::exact("/api/apikey"), HTTP_POST, handleApiKeyPost);
   server.on(AsyncURIMatcher::exact("/api/mapupload"), HTTP_GET, handleMapGet);
   server.on(AsyncURIMatcher::exact("/api/mapupload"), HTTP_POST, handleMapPost);
+  server.on(AsyncURIMatcher::exact("/api/battery"), HTTP_POST, handleBatteryPost);
   server.on(AsyncURIMatcher::exact("/api/remote"), HTTP_GET, handleRemoteGet);
   server.on(AsyncURIMatcher::exact("/api/remote/login"), HTTP_POST, handleRemoteLogin);
   server.on(AsyncURIMatcher::exact("/api/remote/cmd"), HTTP_POST, handleRemoteCmd);
