@@ -178,3 +178,5 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   Log-Eintrag „kein AKKU oder voll geladen (4.26 V, ruhig)“, vorher kein „vorhanden“; `spread_mv` 0. Danach *nein* gesetzt →
   sofort `state` off, Log „Einstellung Akku verbaut: nein“. Neustart-Persistenz, Display und Regel-Liste noch nicht angesehen.
   .79.5 *automatisch*: „AKKU vorhanden (4.07 V, ca. 84 %)“ 17 s nach dem Start; 24-h-Beobachtung Flattern läuft.
+- 2026-11-30 Neustart .151 per `/api/reboot`: Einstellung bleibt *nein* (`state` off), Image gültig. Display: .151 hat
+  keins mehr (User) – Display-Prüfung entfällt dort.

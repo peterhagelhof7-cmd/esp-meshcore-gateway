@@ -357,13 +357,22 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 
 - **Laufendes Gateway: System → Firmware-Update**, die `firmware.bin` für dein Board hochladen und
   „Hochladen & installieren“. Alle Einstellungen bleiben. Aktuelle Dateien:
-  - in Erprobung 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
+  - in Erprobung 0.13.0 (MeshCore 1.18.0, Einstellung „Akku verbaut“, Akku-Anzeige ohne Flattern):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.13.0/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.13.0/r8/firmware.bin)
+  - bewährt 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/r8/firmware.bin)
-  - in Erprobung 0.10.2 (MeshCore 1.18.0, Sicherheits-Update der Webserver-Bibliothek):
+  - ältere bewährte Version 0.11.0 (MeshCore 1.18.0, Akku-Anzeige):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.11.0/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.11.0/r8/firmware.bin)
+  - ältere bewährte Version 0.10.2 (MeshCore 1.18.0, Sicherheits-Update der Webserver-Bibliothek):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.2/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.2/r8/firmware.bin)
-  - bewährt 0.10.0 (MeshCore 1.18.0):
+  - ältere bewährte Version 0.10.1 (MeshCore 1.18.0, Heltec V4.3/V4.2):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.1/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.1/r8/firmware.bin)
+  - ältere bewährte Version 0.10.0 (MeshCore 1.18.0):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.10.0/r8/firmware.bin)
   - ältere bewährte Version 0.9.0 (MeshCore 1.18.0):

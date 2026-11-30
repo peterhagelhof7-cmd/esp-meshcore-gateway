@@ -4,7 +4,7 @@ MeshCore-Repeater mit WLAN: Weboberfläche für alle MeshCore-Einstellungen, Web
 offizielle CLI, Kanäle senden und empfangen, Grenzwert-Meldungen von Sensormetern und Ping-Zielen
 in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 
-Aktuelle bewährte Version: **0.10.0** (auf Basis von MeshCore **repeater-v1.18.0**),
+Aktuelle bewährte Version: **0.12.0** (auf Basis von MeshCore **repeater-v1.18.0**),
 für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versionen wählbar.
 
 ## Funktionen
@@ -54,7 +54,19 @@ für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versione
   auf dem Gerät erzeugt wird – z. B. zum Weiterleiten eines Kanals nach Telegram. Optional Senden in einen
   freigegebenen Kanal (max. 10 pro Stunde), etwa für Unwetter- und Katastrophenwarnungen (DWD, NINA/KATWARN).
 
-## Neu in 0.12.0 (in Erprobung)
+## Neu in 0.13.0 (in Erprobung)
+
+- **Akku: Einstellung „Akku verbaut“** (System → Akku): *automatisch erkennen*, *ja* oder *nein*. Ohne Akku liefert
+  der Laderegler je nach Platine eine ruhige Spannung um 4,25 V, die wie ein voll geladener Akku aussieht – bisher
+  stand dann fälschlich „AKKU vorhanden, 100 %“. *nein* blendet die Akku-Anzeige aus (auch auf dem Display, kein
+  Messwert für Regeln), *ja* zeigt immer Spannung und Ladezustand. Die Einstellung steht in der Sicherung.
+- **Automatische Erkennung ehrlicher:** Bleibt die Spannung ruhig bei 4,15 V oder mehr, heißt es jetzt
+  „kein AKKU oder voll geladen“ statt „AKKU vorhanden 100 %“.
+- **Akku-Anzeige flattert nicht mehr:** Spannungseinbrüche beim Senden zählen nicht mehr; der Wechsel nach
+  „kein AKKU (schwankt)“ kommt erst nach 5 min durchgehender Schwankung, Zustandswechsel stehen höchstens alle
+  10 min im Ereignis-Log.
+
+## Neu in 0.12.0
 
 - **Öffentliche Karte:** Das Gateway trägt sich und die von ihm gehörten Repeater und Room-Server selbst in die
   öffentliche MeshCore-Karte [map.meshcore.io](https://map.meshcore.io) ein – ohne Companion-App. Unter System →
@@ -63,14 +75,14 @@ für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versione
   Upload-Schlüssel, der auf dem Gerät erzeugt und neu gewürfelt werden kann. Hochgeladen werden nur knotensignierte
   Adverts; der Eintrag erscheint öffentlich im Internet.
 
-## Neu in 0.11.0 (in Erprobung)
+## Neu in 0.11.0
 
 - **Akku-Anzeige:** Ein LiPo am internen Akku-Stecker wird erkannt. Status-Seite und Display zeigen
   „AKKU vorhanden“ mit Spannung und geschätztem Ladezustand oder „kein AKKU“. Die Akkuspannung steht als Messwert
   `gateway.battery` für Regeln (z. B. Akku unter 3,5 V → Meldung) bereit, aber nur mit erkanntem Akku.
   Hängt das Gateway an USB, zeigt die Spannung die Ladespannung; der Ladezustand ist dann zu hoch.
 
-## Neu in 0.10.2 (in Erprobung)
+## Neu in 0.10.2
 
 - **Sicherheit:** Webserver-Bibliothek ESPAsyncWebServer 3.10.3 → 3.12.1. Behebt CVE-2026-62966: Ein kaputter
   Multipart-Upload an die Firmware-Update-Route konnte das Gateway abstürzen lassen (Neustart); vermutlich auch
@@ -83,19 +95,6 @@ für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versione
 - **Heltec V4.3 (FEM KCT8103L) und V4.2 (GC1109):** Die Empfehlung wertet `radio.fem.rxgain` auf V4.2 als
   „nicht vorhanden“ statt als Abweichung. Das wirkungslose Feld „FEM-Sendeverstärker“ ist entfernt. Hinweis zum
   FEM-Empfangsverstärker nach Messung auf V4.3: Er hebt Signal und Rauschen gleich (kein SNR-Gewinn), daher aus.
-
-## Bekannte Probleme
-
-Betrifft 0.10.0, behoben in 0.10.1.
-
-- **Empfehlung meldet auf V4.2 dauerhaft eine Abweichung bei `radio.fem.rxgain`.** Den FEM-Empfangsverstärker
-  gibt es nur auf Boards mit KCT8103L (V4.3). Auf V4.2 (GC1109) antwortet MeshCore mit `Error: unsupported`,
-  die Empfehlung zeigt das als Abweichung, „Abweichungen übernehmen“ schlägt für diesen Eintrag fehl.
-  Funk und alle anderen Einstellungen sind nicht betroffen, die Meldung kann ignoriert werden.
-  Welche Revision vorliegt, zeigt der Konsolenbefehl `board` („Heltec V4.3 OLED“ bzw. „Heltec V4 OLED“).
-- **Feld „FEM-Sendeverstärker“ (`radio.fem.txgain`) ohne Wirkung.** MeshCore repeater-v1.18.0 speichert den
-  Wert, die Board-Unterstützung für V4/V4.3 wertet ihn aber nicht aus – auf keiner Revision. Der Hinweis
-  „nur bei Board-Revision mit KCT8103L“ in den Einstellungen ist irreführend.
 
 ## Installieren
 
