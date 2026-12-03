@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.13.0, MeshCore 1.18.0.
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.12.0, MeshCore 1.18.0 (0.13.0 zurückgezogen, siehe §7).
 
 **Inhalt**
 
@@ -56,16 +56,11 @@ Firmware-Update aufspielen: beide prüfen das Board.
   geschrieben. **An USB** zeigt die Spannung die Ladespannung, der Ladezustand ist dann zu hoch – aussagekräftig ist
   er im Akkubetrieb. Abweichung der Messung ca. ±0,1 V; abgleichen mit Multimeter und Konsole
   `set adc.multiplier <Wert>` (Standard 5,42).
-- **Einstellung „Akku verbaut“ (ab 0.13.0, System → Akku):** *automatisch erkennen* (Standard), *ja* oder *nein*.
-  Je nach Platine liefert der Laderegler ohne Akku eine ruhige Spannung um 4,25 V – genau wie ein voll geladener
-  Akku an USB. Die automatische Erkennung zeigt dann „kein AKKU oder voll geladen“ (kein Prozentwert, kein Messwert
-  für Regeln). Wer weiß, ob ein Akku verbaut ist, stellt es fest ein: *nein* blendet die Akku-Anzeige aus (Status
-  „kein AKKU (Einstellung)“, Display ohne Akku-Feld, kein Regel-Messwert), *ja* zeigt immer Spannung und Ladezustand.
-  Die Einstellung steht in der Sicherung. Einen Lade-Status-Pin gibt es auf der V4 nicht (die CHRG-Leitung des
-  Ladereglers treibt nur die Lade-LED).
-- **Stabilere Anzeige (ab 0.13.0):** Einzelne Spannungseinbrüche beim Senden zählen nicht mehr; von „AKKU vorhanden“
-  nach „kein AKKU (schwankt)“ wechselt die Anzeige erst nach 5 min durchgehender Schwankung. Zustandswechsel stehen
-  höchstens alle 10 min im Ereignis-Log (dazwischen liegende Wechsel werden mitgezählt).
+- **Bekannte Grenze (0.12.0):** Je nach Platine liefert der Laderegler ohne Akku eine ruhige Spannung um 4,25 V –
+  genau wie ein voll geladener Akku an USB; dann steht fälschlich „AKKU vorhanden, 100 %“. Mit Akku kann die Anzeige
+  beim Senden zwischen „vorhanden“ und „kein AKKU (schwankt)“ wechseln. Einen Lade-Status-Pin gibt es auf der V4
+  nicht (die CHRG-Leitung des Ladereglers treibt nur die Lade-LED). Die Abhilfe (Einstellung „Akku verbaut“,
+  Entflattern) war für 0.13.0 vorgesehen, die Version ist aber zurückgezogen (siehe §7).
 - **Taste PRG:** schaltet das Display ein und blättert die Seiten. Ein langer Druck schaltet das Gateway **nicht**
   aus (ohne Akku wäre es sonst nur durch Stromtrennung zurückzuholen).
 - **Ohne Display / mit TFT:** Läuft genauso, nur die Anzeige fehlt (TFT bleibt dunkel). Die IP steht dann im Router,
@@ -357,9 +352,9 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 
 - **Laufendes Gateway: System → Firmware-Update**, die `firmware.bin` für dein Board hochladen und
   „Hochladen & installieren“. Alle Einstellungen bleiben. Aktuelle Dateien:
-  - in Erprobung 0.13.0 (MeshCore 1.18.0, Einstellung „Akku verbaut“, Akku-Anzeige ohne Flattern):
-    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.13.0/v4/firmware.bin) ·
-    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.13.0/r8/firmware.bin)
+  - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
+    (keine empfangenen Pakete), Ursache in der neuen Akku-Logik noch ungeklärt – siehe README. Wer 0.13.0
+    installiert hat, spielt 0.12.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
   - bewährt 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/r8/firmware.bin)

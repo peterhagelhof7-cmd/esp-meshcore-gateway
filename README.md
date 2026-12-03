@@ -54,17 +54,20 @@ für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versione
   auf dem Gerät erzeugt wird – z. B. zum Weiterleiten eines Kanals nach Telegram. Optional Senden in einen
   freigegebenen Kanal (max. 10 pro Stunde), etwa für Unwetter- und Katastrophenwarnungen (DWD, NINA/KATWARN).
 
-## Neu in 0.13.0 (in Erprobung)
+## 0.13.0 zurückgezogen (2026-12-04)
 
-- **Akku: Einstellung „Akku verbaut“** (System → Akku): *automatisch erkennen*, *ja* oder *nein*. Ohne Akku liefert
-  der Laderegler je nach Platine eine ruhige Spannung um 4,25 V, die wie ein voll geladener Akku aussieht – bisher
-  stand dann fälschlich „AKKU vorhanden, 100 %“. *nein* blendet die Akku-Anzeige aus (auch auf dem Display, kein
-  Messwert für Regeln), *ja* zeigt immer Spannung und Ladezustand. Die Einstellung steht in der Sicherung.
-- **Automatische Erkennung ehrlicher:** Bleibt die Spannung ruhig bei 4,15 V oder mehr, heißt es jetzt
-  „kein AKKU oder voll geladen“ statt „AKKU vorhanden 100 %“.
-- **Akku-Anzeige flattert nicht mehr:** Spannungseinbrüche beim Senden zählen nicht mehr; der Wechsel nach
-  „kein AKKU (schwankt)“ kommt erst nach 5 min durchgehender Schwankung, Zustandswechsel stehen höchstens alle
-  10 min im Ereignis-Log.
+0.13.0 (Einstellung „Akku verbaut“, Akku-Anzeige ohne Flattern) konnte **nicht erfolgreich getestet** werden und ist
+aus dem Web-Flasher und den Release-Dateien genommen. **Bitte 0.12.0 verwenden**; wer 0.13.0 installiert hat, spielt
+0.12.0 per System → Firmware-Update ein (Einstellungen bleiben erhalten).
+
+Grund: Auf einem der beiden Testgeräte (Heltec V4.3 mit Akku, Empfang nahe der Grenze, SNR −10 … −12 dB) war das
+Gateway unter 0.13.0 bei jedem Start praktisch taub – 0 empfangene Pakete und 0 Empfangsfehler über Stunden,
+Rauschpegel ca. 5 dB höher (−95 statt −100 dBm), kein Nachbar-Repeater mehr. Mit 0.12.0 empfing dasselbe Gerät
+jedes Mal nach wenigen Minuten wieder. Das zweite Testgerät (ohne Akku, starke Nachbarn) lief mit 0.13.0 normal.
+Die Eingrenzung (Details: [HW-Testplan §16](docs/hw-testplan.md)) schließt Build-Umgebung, Partition, Versionsnummer,
+Weboberfläche, Display und den Akku-Start aus; die Ursache liegt in der geänderten Akku-Logik (`src/Battery.cpp`,
+`src/BatteryLogic.*`), der Wirkweg auf den Funk ist noch ungeklärt. Die Funktion kommt erst nach Klärung in einer
+neuen Version wieder.
 
 ## Neu in 0.12.0
 

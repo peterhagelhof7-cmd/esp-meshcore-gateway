@@ -1007,3 +1007,9 @@ Akku): 114 Wechsel „vorhanden“ ↔ „kein AKKU (schwankt)“ in ~2,5 Tagen.
 **Verifikation:** Host-Test `battery_test` 37/37 (u. a. Sendeeinbrüche ohne Flattern, Abziehen erst nach ≥ 5 min,
 4,26 V ruhig → full_or_none ohne Zwischenzustand, voller Akku → USB weg → vorhanden, .79.5-Muster 4,07 V bleibt
 vorhanden, Welle um 4,15 V, Einstellung nein/ja/auto). UI-Test gegen Mock. Auf Hardware noch nicht geprüft.
+
+**Nachtrag 2026-12-04 (User: „ruf die 0.13 auf github zurück, nimm sie aus dem flasher“):** 0.13.0 zurückgezogen –
+Release-Dateien gelöscht, Release als zurückgezogen markiert, aus dem Web-Flasher genommen
+(`flasher-update.ps1 -Remove 0.13.0`). Grund: Das Testgerät mit Akku (.79.5) war unter 0.13.0 reproduzierbar taub;
+eingegrenzt auf die Akku-Logik dieses Eintrags (hw-testplan §16). E48 bleibt als Entwurf, ausgeliefert wird es erst
+nach Klärung unter einer neuen Versionsnummer.

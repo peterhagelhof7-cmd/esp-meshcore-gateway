@@ -150,7 +150,11 @@ Flashen auf Hardware nur nach Ansage.
   (`src/web/index_html.h`, Eintrag `radio.fem.txgain`) und in der Konsolen-Autovervollständigung streichen;
   wieder aufnehmen, sobald Upstream es für die V4.3 umsetzt (beim nächsten MeshCore-Update prüfen).
 - Wenn 0.10.1 bewährt ist (Promote): README „Bekannte Probleme“ und Admin-Guide §8 bereinigen.
-- ~~**Akku-Erkennung flattert**~~ → erledigt in 0.13.0 (E48) (User, 2026-11-25; Befund auf dem Testgerät mit Akku, 0.12.0): Im Ereignis-Log
+- **0.13.0 zurückgezogen (2026-12-04) – Akku-Logik macht .79.5 taub, Ursache klären** (Befund und Bisect-Tabelle:
+  hw-testplan §16). Nächste Schritte: Linker-Map Test 2 ↔ Test 4 vergleichen (was verschiebt sich neben
+  Funk-/RadioLib-Daten?), `Battery.cpp` und `BatteryLogic.cpp` getrennt auf .79.5 testen. Erst danach E48 neu
+  ausliefern (neue Versionsnummer, nicht 0.13.0).
+- **Akku-Erkennung flattert** → Lösung E48 war in 0.13.0, Version zurückgezogen, also wieder offen (User, 2026-11-25; Befund auf dem Testgerät mit Akku, 0.12.0): Im Ereignis-Log
   wechselt der Zustand ständig „AKKU vorhanden“ ↔ „kein AKKU (Spannung schwankt (Lader ohne Akku))“ – 114 Wechsel
   in ~2,5 Tagen (≈ 8 % aller Log-Zeilen), auch bei sicher vorhandenem Akku (3,6–4,05 V, sowohl beim Laden als
   auch beim Entladen). Ursache vermutlich: Senden (LoRa/WLAN) zieht die Akkuspannung kurz herunter, einzelne

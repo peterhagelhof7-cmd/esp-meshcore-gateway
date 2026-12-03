@@ -180,3 +180,26 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   .79.5 *automatisch*: „AKKU vorhanden (4.07 V, ca. 84 %)“ 17 s nach dem Start; 24-h-Beobachtung Flattern läuft.
 - 2026-11-30 Neustart .151 per `/api/reboot`: Einstellung bleibt *nein* (`state` off), Image gültig. Display: .151 hat
   keins mehr (User) – Display-Prüfung entfällt dort.
+- **Ergebnis: NICHT BESTANDEN – 0.13.0 am 2026-12-04 zurückgezogen** (aus Web-Flasher und Release-Dateien genommen).
+  Befund: .79.5 (Heltec V4.3 ohne Display, mit Akku, LoRa- und WLAN-Antenne extern per U.FL, Nachbarn nur an der
+  Empfangsgrenze, SNR −10 … −12 dB) ist unter 0.13.0 bei **jedem** Start praktisch taub: `recv` 0 **und**
+  `recv_errors` 0 über Stunden, Rauschpegel −94 … −96 dBm statt −99 … −101 dBm, keine Nachbarn, `last_rssi`/`last_snr`
+  bleiben ab kurz nach dem Start auf demselben Wert (z. B. −70 dBm / +17 dB) stehen. Ereignis-Log ohne Fehler oder
+  Neustarts. .151 (gleiche Hardware, ohne Akku, starke Nachbarn, SNR ≈ +10 dB) lief mit 0.13.0 normal.
+
+  | Lauf auf .79.5 (2026-11-30 … 12-04) | Partition | Ergebnis (je ≥ 15 min) |
+  |---|---|---|
+  | 0.13.0 (30.11. OTA, 01.12. Neustart, 03.12. 18:45 OTA) | app1 | taub |
+  | 0.13.0 (03.12. 22:14) | app0 | taub |
+  | 0.12.0 (02.12., 03.12. 19:59 und 22:30, 03.12. 23:57) | app0 und app1 | empfängt nach wenigen Minuten |
+  | Test 1: 0.12.0 aus dem Tag neu gebaut (nur Build-Zeit/Prüfsumme anders) | app1 | empfängt (abends schwach) |
+  | Test 2: 0.13.0, aber Akku-Code, Weboberfläche und Display-Fußzeile von 0.12.0 | app0 | empfängt |
+  | Test 3: 0.13.0 ohne `battery::begin()` | app1 | taub |
+  | Test 4: 0.13.0, nur Weboberfläche und Display-Fußzeile von 0.12.0 | app0 | taub |
+  | 0.13.0 mit Einstellung *nein* (Akku-Messung aus, 19:15–19:59) | app1 | taub |
+
+  Damit ausgeschlossen: Build-Umgebung, Partition, Versionsnummer/Webseite, Weboberfläche, Display, Akku-Start,
+  Akku-Zustand (am 30.11. auch bei „AKKU vorhanden“ taub). Übrig: die geänderte Akku-Logik in `src/Battery.cpp` /
+  `src/BatteryLogic.*`, obwohl sie weder Pins noch Funk anfasst – Verdacht: Speicher-Layout macht einen anderen
+  Fehler (Überlauf o. ä.) wirksam. Nächste Schritte: Linker-Map Test 2 ↔ Test 4 vergleichen, Battery.cpp und
+  BatteryLogic.cpp getrennt testen. Die Akku-Funktionen kommen erst nach Klärung in einer neuen Version wieder.
