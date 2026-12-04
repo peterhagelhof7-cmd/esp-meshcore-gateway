@@ -409,6 +409,16 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 Das **Ereignis-Log** (System) hält Starts, Startgrund, WLAN-Wechsel, Befehle (Passwörter maskiert), Meldungen,
 Updates und Rollbacks fest und überlebt Neustarts.
 
+**Abstürze (ab 0.12.1):** Startet das Gateway mit „ABSTURZ (Panic)“ oder einem Watchdog neu, hat es einen
+Speicherabzug in den Flash geschrieben. Beim Start steht dann einmal im Ereignis-Log eine `CRASH`-Zeile mit Task,
+Absturzadresse (PC), Ursache und Aufrufkette. Den ganzen Abzug gibt es per API (angemeldet als `admin`):
+
+- `GET /api/coredump/info` – Zusammenfassung als JSON (`present`, `task`, `pc`, `cause`, `backtrace` …)
+- `GET /api/coredump/download` – Abzug als ELF-Datei, für Entwickler zum Auswerten mit der passenden `firmware.elf`
+- `POST /api/coredump/clear` – Abzug löschen
+
+Für Fehlermeldungen bitte die `CRASH`-Zeilen aus dem Ereignis-Log und die Firmware-Version mitschicken.
+
 ## 9. Sicherheit im Netz
 
 - Die Weboberfläche nutzt **HTTP mit Basic-Auth** – im WLAN unverschlüsselt. Nur in vertrauenswürdigen Netzen

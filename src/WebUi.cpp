@@ -11,6 +11,7 @@
 #include "ChannelStore.h"
 #include "ChannelLine.h"
 #include "CliBridge.h"
+#include "CoreDump.h"
 #include "EventLog.h"
 #include "GatewayConfig.h"
 #include "GatewayStatus.h"
@@ -948,6 +949,52 @@ static void handleLogClear(AsyncWebServerRequest* req) {
   req->send(200, "application/json", "{\"ok\":true}");
 }
 
+// Absturz-Speicherabzug (E49): Zusammenfassung, Download (ELF-Coredump), Löschen.
+static void handleCoreDumpInfo(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  coredump::Info i = coredump::info();
+  char hex[48];
+  String j = "{\"present\":";
+  j += i.present ? "true" : "false";
+  if (i.present) {
+    snprintf(hex, sizeof(hex), "\"0x%08lx\"", (unsigned long)i.pc);
+    j += ",\"size\":" + String(i.size) + ",\"task\":\"" + jsonEscape(i.task) + "\",\"pc\":" + hex;
+    snprintf(hex, sizeof(hex), ",\"cause\":%lu,\"vaddr\":\"0x%08lx\"", (unsigned long)i.cause, (unsigned long)i.vaddr);
+    j += hex;
+    j += ",\"backtrace\":\"" + jsonEscape(i.backtrace) + "\",\"backtraceCorrupted\":";
+    j += i.btCorrupted ? "true" : "false";
+    j += ",\"elfSha\":\"" + jsonEscape(i.elfSha) + "\"";
+  }
+  j += "}";
+  req->send(200, "application/json", j);
+}
+
+static void handleCoreDumpDownload(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  coredump::Info i = coredump::info();
+  if (!i.present) {
+    req->send(404, "text/plain", "Kein Speicherabzug vorhanden");
+    return;
+  }
+  AsyncWebServerResponse* r = req->beginResponse("application/octet-stream", i.size,
+      [](uint8_t* out, size_t maxLen, size_t index) -> size_t {
+        return coredump::read(index, out, maxLen);
+      });
+  String name = "meshcore-gw-coredump-" + network.hostname() + ".elf";
+  r->addHeader("Content-Disposition", "attachment; filename=\"" + name + "\"");
+  r->addHeader("Cache-Control", "no-store");
+  req->send(r);
+}
+
+static void handleCoreDumpClear(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  if (!coredump::erase()) {
+    req->send(500, "application/json", "{\"error\":\"Löschen fehlgeschlagen\"}");
+    return;
+  }
+  req->send(200, "application/json", "{\"ok\":true}");
+}
+
 static void handleSmSave(AsyncWebServerRequest* req) {
   if (!checkAuth(req)) return;
   String json = formParam(req, "json");
@@ -1069,6 +1116,9 @@ void web_ui::begin() {
   server.on(AsyncURIMatcher::exact("/api/log/info"), HTTP_GET, handleLogInfo);
   server.on(AsyncURIMatcher::exact("/api/log/download"), HTTP_GET, handleLogDownload);
   server.on(AsyncURIMatcher::exact("/api/log/clear"), HTTP_POST, handleLogClear);
+  server.on(AsyncURIMatcher::exact("/api/coredump/info"), HTTP_GET, handleCoreDumpInfo);
+  server.on(AsyncURIMatcher::exact("/api/coredump/download"), HTTP_GET, handleCoreDumpDownload);
+  server.on(AsyncURIMatcher::exact("/api/coredump/clear"), HTTP_POST, handleCoreDumpClear);
   server.on(AsyncURIMatcher::exact("/api/sm"), HTTP_GET, handleSmGet);
   server.on(AsyncURIMatcher::exact("/api/sm/save"), HTTP_POST, handleSmSave);
   server.on(AsyncURIMatcher::exact("/api/zbx"), HTTP_GET, handleZbxGet);

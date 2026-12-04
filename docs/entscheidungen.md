@@ -1017,3 +1017,24 @@ nach Klärung unter einer neuen Versionsnummer.
 **Nachtrag 2026-12-04 abends (User: „wir brechen die tests jetzt ab, verwerfen die 0.13“):** Die Akku-Logik ist nicht
 die Ursache – nie ausgeführter Füllcode im Flash macht .79.5 ebenso taub (hw-testplan §16, Test 9). E48 selbst ist
 damit nicht fehlerhaft; 0.13.0 ist verworfen, E48 kommt nach Klärung des Funk-Timings in einer neuen Version.
+
+## E49 – Absturz-Speicherabzug auswerten (2026-12-04, User: „ja, bau B auf Basis 0.12.0“), 0.12.1
+
+**Anlass:** .151 stürzte unter 0.13.0 dreimal mit Panic ab (03.12. 09:00, 04.12. 04:00 und 23:00), .79.5 im November
+auch unter 0.12.0. Das Ereignis-Log kannte nur den Startgrund, keine Stelle im Code.
+
+**Befund:** Die Partitionstabelle `default_16MB.csv` des Heltec V4 hat schon eine Partition `coredump` (0xFF0000,
+64 KB), und das Arduino-SDK (2.x, ESP-IDF 4.4) schreibt bei Panic/Watchdog einen Coredump im ELF-Format dorthin
+(`CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH`). Er wurde nur nie ausgelesen.
+
+**Entscheidung:** `src/CoreDump.*` liest beim Start (`coredump::begin()` direkt nach `event_log::begin()`) mit
+`esp_core_dump_image_check/get_summary` Task, PC, EXCCAUSE, EXCVADDR, Aufrufkette (bis 16 Adressen) und den Anfang
+des ELF-SHA256 aus und schreibt sie **einmal** als `CRASH` ins Ereignis-Log (Kennung im NVS `gw/cd_key`, damit
+derselbe Abzug nicht bei jedem Start erneut erscheint). API: `GET /api/coredump/info`, `GET /api/coredump/download`
+(Rohdaten per `esp_flash_read`), `POST /api/coredump/clear`. Der Panic-Text (`esp_core_dump_get_panic_reason`) gibt
+es erst ab ESP-IDF 5 und fehlt deshalb. Keine Weboberfläche in diesem Schritt.
+
+**Auswerten:** Die Adressen mit `xtensa-esp32s3-elf-addr2line -pfiaC -e firmware.elf <PC> <Aufrufkette>` gegen die
+**exakt passende** `firmware.elf` auflösen, den ganzen Abzug mit `esp-coredump info_corefile -t raw -c <abzug.elf>
+firmware.elf`. Folge: Zu jedem Release muss die `firmware.elf` aufbewahrt werden (GitHub-Release-Asset oder
+Nextcloud-Kopie).

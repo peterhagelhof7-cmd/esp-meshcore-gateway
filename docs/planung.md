@@ -150,6 +150,9 @@ Flashen auf Hardware nur nach Ansage.
   (`src/web/index_html.h`, Eintrag `radio.fem.txgain`) und in der Konsolen-Autovervollständigung streichen;
   wieder aufnehmen, sobald Upstream es für die V4.3 umsetzt (beim nächsten MeshCore-Update prüfen).
 - Wenn 0.10.1 bewährt ist (Promote): README „Bekannte Probleme“ und Admin-Guide §8 bereinigen.
+- **0.12.1 (E49, Branch feature/0.12.1): Absturz-Speicherabzug** – `CRASH`-Zeilen im Ereignis-Log + `/api/coredump/*`.
+  Danach auf .151 die Panics zur vollen Stunde (03.12. 09:00, 04.12. 04:00 und 23:00 unter 0.13.0) auswerten; dafür
+  die `firmware.elf` von 0.13.0 aus dem Tag neu bauen. Ab jetzt zu jedem Release die `firmware.elf` aufbewahren.
 - **0.13.0 verworfen (2026-12-04) – .79.5 wird je nach Lage des Codes im Flash taub, Ursache ungeklärt**
   (Befund, Bisect- und Takt-Tabelle: hw-testplan §16). Nicht die Akku-Logik: nie ausgeführter Füllcode reicht;
   80/160 MHz helfen nicht zuverlässig; TCXO und FEM-Pins in Ordnung. **Pflicht vor jedem Release:** 15-min-Kurztest

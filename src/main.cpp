@@ -15,6 +15,7 @@
 #include "Battery.h"
 #include "ChannelStore.h"
 #include "CliBridge.h"
+#include "CoreDump.h"
 #include "EventLog.h"
 #include "GatewayConfig.h"
 #include "LogBuffer.h"
@@ -105,6 +106,7 @@ void setup() {
   setenv("TZ", NetworkManager::TZ_RULE, 1);
   tzset();
   event_log::begin();
+  coredump::begin();   // Speicherabzug vom letzten Absturz ins Log (E49)
   console_log.setMirror([](char t, const char* s) {
     // Befehl und Antwort kommen nacheinander aus dem loopTask. Antworten auf
     // Geheimnis-Befehle (get prv.key, password ...) nie in die Datei.
