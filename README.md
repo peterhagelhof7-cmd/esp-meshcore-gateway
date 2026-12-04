@@ -65,9 +65,10 @@ Gateway unter 0.13.0 bei jedem Start praktisch taub – 0 empfangene Pakete und 
 Rauschpegel ca. 5 dB höher (−95 statt −100 dBm), kein Nachbar-Repeater mehr. Mit 0.12.0 empfing dasselbe Gerät
 jedes Mal nach wenigen Minuten wieder. Das zweite Testgerät (ohne Akku, starke Nachbarn) lief mit 0.13.0 normal.
 Die Eingrenzung (Details: [HW-Testplan §16](docs/hw-testplan.md)) schließt Build-Umgebung, Partition, Versionsnummer,
-Weboberfläche, Display und den Akku-Start aus; die Ursache liegt in der geänderten Akku-Logik (`src/Battery.cpp`,
-`src/BatteryLogic.*`), der Wirkweg auf den Funk ist noch ungeklärt. Die Funktion kommt erst nach Klärung in einer
-neuen Version wieder.
+Weboberfläche, Display und den Akku-Start aus. Weitere Tests zeigten: Auch die Akku-Logik selbst ist es nicht –
+schon nie ausgeführter Füllcode, der nur die Lage des Programmcodes im Flash verschiebt, macht das Gerät taub. Die
+Ursache liegt damit in einem zeitkritischen Verhalten im Funkpfad und ist noch ungeklärt; 0.13.0 ist verworfen.
+Die Akku-Funktion kommt in einer späteren Version wieder.
 
 ## Neu in 0.12.0
 

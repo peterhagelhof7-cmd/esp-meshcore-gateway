@@ -203,3 +203,40 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   `src/BatteryLogic.*`, obwohl sie weder Pins noch Funk anfasst – Verdacht: Speicher-Layout macht einen anderen
   Fehler (Überlauf o. ä.) wirksam. Nächste Schritte: Linker-Map Test 2 ↔ Test 4 vergleichen, Battery.cpp und
   BatteryLogic.cpp getrennt testen. Die Akku-Funktionen kommen erst nach Klärung in einer neuen Version wieder.
+
+- **Fortsetzung 2026-12-04 – Ergebnis: Die Akku-Logik ist NICHT die Ursache, sondern die Lage des Codes im Flash.**
+  Weitere Läufe auf .79.5 (je 5–15 min, „taub“ = `recv` 0 und `recv_errors` 0, `last_rssi` hängt bei −70 dBm):
+
+  | Lauf auf .79.5 (2026-12-04) | CPU | Ergebnis |
+  |---|---|---|
+  | Test 5: Test 2 + 16 Byte Füll-Variable im RAM (verschiebt DRAM wie Test 4) | 240 MHz | empfängt (16 h über Nacht, ~91 Pakete/h) |
+  | Test 6: 0.13.0, nur `spreadMv()` (Sortierung) wie 0.12.0 | 240 MHz | taub |
+  | Test 7: Test 6 + Akku-Protokollierung wie 0.12.0 | 240 MHz | taub |
+  | Test 8: nur `BatteryLogic.*` aus 0.13.0, Rest wie Test 2 | 240 MHz | taub |
+  | **Test 9: Test 2 + nie ausgeführter Füllcode im Flash (+296 Byte Code, +64 Byte Konstanten)** | 240 MHz | **taub** |
+  | Gegenprobe Test 2 direkt danach | 240 MHz | empfängt (1. Paket nach 1 min, 10 in 15 min) |
+  | D9 / D2: Test 9 / Test 2 + Diagnose-Code (siehe unten) | 240 MHz | beide taub |
+  | Test 9 mit 80 MHz | 80 MHz | Signal hängt nicht, aber nur 1 Paket in 5 min |
+  | 0.13.0 mit 160 MHz | 160 MHz | taub |
+  | 0.13.0 mit 80 MHz (nach 4 min abgebrochen) | 80 MHz | taub |
+
+  - **Linker-Map Test 2 ↔ Test 8:** IRAM und DRAM byte-identisch (jede Adresse gleich), nur `.flash.text` +320 Byte
+    und `.flash.rodata` +64 Byte; der Funk-Code (`SX126x::startReceive`, `readData`, SPI) liegt 200 Byte weiter
+    hinten. Ein Speicherüberschreiber im RAM ist damit praktisch ausgeschlossen.
+  - **Test 9 ↔ Test 2:** gleiche Logik, gleicher RAM, nur nie ausgeführter Füllcode im Flash – taub bzw. empfängt.
+    Ob .79.5 hört, hängt also an der Lage des Codes im Flash (Timing), nicht am Inhalt einer Änderung. Jede
+    künftige Version kann auf .79.5 zufällig taub sein.
+  - **Diagnose-Build** (TCXO-Spannung, Fehlerregister, Register 0x8B5 und 0x8AC, FEM-Pins nach `radio_init` und
+    minütlich ins Ereignis-Log): TCXO korrekt 1,8 V (kein Ausweichen auf Quarz), FEM-Pins wie erwartet
+    (CSD=1, CTX=1 = LNA-Bypass bei `fem.rxgain off`, LDO=1, IO46=0), Register 0x8B5 = 0x05. Ab dem ersten
+    Regelungs-Reset (`agc.reset.interval 60`, Funkchip schläft kurz) meldet der Chip `XOSC_START_ERR` (0x0020)
+    und die erhöhte Empfangsverstärkung geht verloren (0x8AC 0x96 → 0x94). Weil auch die Diagnose-Version von
+    Test 2 taub war, fehlt der Vergleich mit einem empfangenden Lauf; taub war das Gerät aber schon in der
+    ersten Minute, also vor diesem Fehler. Der Chip-Status im Diagnose-Log (immer 0x00) ist wertlos:
+    RadioLib `getStatus()` liest 0 Byte.
+  - **CPU-Takt:** MeshCore drosselt den V4 auf 80 MHz, das Gateway läuft mit 240 MHz. 160 und 80 MHz beheben die
+    Taubheit nicht zuverlässig.
+  - **Stand:** Ursache ungeklärt, Tests am 2026-12-04 abgebrochen, 0.13.0 verworfen, .79.5 wieder auf 0.12.0.
+    Vor jedem künftigen Release: Kurztest (15 min) auf .79.5, ob Pakete und Empfangsfehler ankommen.
+    Ansätze für später: Wartezeiten im Funkpfad (FEM-Einschalten nur 1 ms, Aufwachen aus dem Schlaf beim
+    Regelungs-Reset), `agc.reset.interval 0` als Versuch, Verhalten an MeshCore melden.

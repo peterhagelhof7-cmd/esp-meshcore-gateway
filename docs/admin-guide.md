@@ -353,7 +353,7 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 - **Laufendes Gateway: System → Firmware-Update**, die `firmware.bin` für dein Board hochladen und
   „Hochladen & installieren“. Alle Einstellungen bleiben. Aktuelle Dateien:
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
-    (keine empfangenen Pakete), Ursache in der neuen Akku-Logik noch ungeklärt – siehe README. Wer 0.13.0
+    (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
     installiert hat, spielt 0.12.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
   - bewährt 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/v4/firmware.bin) ·

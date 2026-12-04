@@ -1013,3 +1013,7 @@ Release-Dateien gelöscht, Release als zurückgezogen markiert, aus dem Web-Flas
 (`flasher-update.ps1 -Remove 0.13.0`). Grund: Das Testgerät mit Akku (.79.5) war unter 0.13.0 reproduzierbar taub;
 eingegrenzt auf die Akku-Logik dieses Eintrags (hw-testplan §16). E48 bleibt als Entwurf, ausgeliefert wird es erst
 nach Klärung unter einer neuen Versionsnummer.
+
+**Nachtrag 2026-12-04 abends (User: „wir brechen die tests jetzt ab, verwerfen die 0.13“):** Die Akku-Logik ist nicht
+die Ursache – nie ausgeführter Füllcode im Flash macht .79.5 ebenso taub (hw-testplan §16, Test 9). E48 selbst ist
+damit nicht fehlerhaft; 0.13.0 ist verworfen, E48 kommt nach Klärung des Funk-Timings in einer neuen Version.
