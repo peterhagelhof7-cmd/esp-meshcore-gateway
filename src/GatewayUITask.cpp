@@ -91,9 +91,7 @@ void GatewayUITask::footer(int page) {
     snprintf(bt, sizeof(bt), "AKKU %.2fV %d%%", b.mv / 1000.0f, b.percent);
   } else if (b.state == batt::State::Absent) {
     strlcpy(bt, "kein AKKU", sizeof(bt));
-  } else if (b.state == batt::State::FullOrNone) {
-    strlcpy(bt, "kein AKKU/voll", sizeof(bt));   // E48
-  } else {   // wird geprüft oder Einstellung "kein Akku": nichts anzeigen
+  } else {
     return;
   }
   _display->setCursor(30, 54);

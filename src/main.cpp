@@ -78,7 +78,6 @@ void setup() {
   channel_store::begin();
 
   board.begin();
-  battery::begin();         // Einstellung "Akku verbaut" (E48)
   Serial.printf("MeshCore Gateway %s (MeshCore %s), CPU %u MHz\n",
                 GATEWAY_VERSION, FIRMWARE_VERSION, getCpuFrequencyMhz());
 

@@ -321,14 +321,8 @@ BATTERIES = {
                 'mv': 3920, 'last_mv': 3915, 'spread_mv': 20, 'percent': 66},
     'checking': {'state': 'checking', 'text': 'wird geprüft', 'reason': '',
                  'mv': 0, 'last_mv': 0, 'spread_mv': 0, 'percent': None},
-    # E48: ruhig ~4,26 V (kein Akku oder voll) bzw. Einstellung "nein"
-    'full_or_none': {'state': 'full_or_none', 'text': 'kein AKKU oder voll geladen', 'reason': '',
-                     'mv': 4262, 'last_mv': 4261, 'spread_mv': 18, 'percent': None},
-    'off': {'state': 'off', 'text': 'kein AKKU (Einstellung)', 'reason': '',
-            'mv': 4262, 'last_mv': 4261, 'spread_mv': 18, 'percent': None},
 }
 BATTERY = dict(BATTERIES['absent'])
-BAT_MODE = {'mode': 'auto'}   # Einstellung "Akku verbaut" (E48)
 LABELS = {'temperature': 'Temperatur', 'humidity': 'Feuchte', 'pressureHpa': 'Luftdruck', 'lux': 'Helligkeit', 'eco2Ppm': 'eCO2', 'chipTemp': 'Chiptemperatur',
           'battery': 'Akku', 'uptimeH': 'Laufzeit', 'noiseFloor': 'Rauschen'}
 
@@ -986,7 +980,7 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/api/status':
             p = cli.p
             return self.send_json({'gateway': {'version': GW_VERSION, 'uptime_ms': 1000, 'free_heap': 180000, 'cpu_mhz': 240, 'chip_temp_c': CHIP_TEMP,
-                                   'battery': dict(BATTERY, mode=BAT_MODE['mode']),
+                                   'battery': BATTERY,
                                    'project': GW_PROJECT, 'partition': 'app0', 'image_state': 'gültig',
                                    'min_free_heap': 150000, 'psram_total': 2097152, 'psram_free': 1800000, 'psram_min_free': 1750000},
               'node': {'name': p['name'], 'pubkey': 'ab' * 32, 'role': 'repeater', 'firmware': 'v1.18.0', 'build_date': '15 Oct 2026',
@@ -1009,8 +1003,7 @@ class H(BaseHTTPRequestHandler):
             with lock:
                 sm = json.loads(json.dumps(smm.cfg)) if secrets else smm.json()['config']
                 out = {'hostname': gwcfg['hostname'], 'wifi': dict({'ssid': gwcfg['ssid']}, **{k: gwcfg[k] for k in ('ip', 'mask', 'gw', 'dns1', 'dns2')}),
-                       'acl': [{'perm': v, 'pubkey': k} for k, v in cli.acl.items()], 'sensormeter': sm, 'zabbix': dict(zbxm.cfg),
-                       'battery': BAT_MODE['mode']}
+                       'acl': [{'perm': v, 'pubkey': k} for k, v in cli.acl.items()], 'sensormeter': sm, 'zabbix': dict(zbxm.cfg)}
                 if secrets:
                     out['wifi']['pass'] = gwcfg['pass']; out['adminPassword'] = cli.p['password']
             return self.send_json(out)
@@ -1099,16 +1092,6 @@ class H(BaseHTTPRequestHandler):
             return self.send_json(obj, code)
         body = raw.decode()
         form = parse_qs(body, keep_blank_values=True)
-        if u.path == '/api/battery':   # E48
-            m = form.get('mode', [''])[0]
-            if m not in ('auto', 'yes', 'no'):
-                return self.send_json({'error': 'mode = auto, yes oder no'}, 400)
-            BAT_MODE['mode'] = m
-            if m == 'no':
-                BATTERY.clear(); BATTERY.update(BATTERIES['off'])
-            elif m == 'yes':
-                BATTERY.clear(); BATTERY.update(BATTERIES['present'])
-            return self.send_json({'ok': True, 'mode': m})
         if u.path == '/api/wifi':
             ssid = form.get('ssid', [''])[0].strip()
             if not ssid:

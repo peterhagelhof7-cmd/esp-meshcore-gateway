@@ -299,12 +299,6 @@ async function runCli(page, cmd) {
           (await t('#g_bat')) === 'AKKU vorhanden · 3,92 V (ca. 66 %)', 10000), await t('#g_bat'));
     await page.evaluate(() => fetch('/mock/battery?state=checking'));
     check('Akku: "wird geprüft …" vor der ersten Entscheidung', await until(async () => (await t('#g_bat')) === 'wird geprüft …', 10000), await t('#g_bat'));
-    // E48: ruhig hoch = "kein AKKU oder voll geladen", Einstellung "nein" = aus
-    await page.evaluate(() => fetch('/mock/battery?state=full_or_none'));
-    check('Akku: "kein AKKU oder voll geladen" mit Spannung und Hinweis', await until(async () =>
-          (await t('#g_bat')) === 'kein AKKU oder voll geladen · 4,26 V (ruhig; Einstellung unter System → Akku)', 10000), await t('#g_bat'));
-    await page.evaluate(() => fetch('/mock/battery?state=off'));
-    check('Akku: Einstellung "nein" -> "kein AKKU (Einstellung)"', await until(async () => (await t('#g_bat')) === 'kein AKKU (Einstellung)', 10000), await t('#g_bat'));
     await page.evaluate(() => fetch('/mock/battery?state=present'));
     await until(async () => /^AKKU vorhanden/.test(await t('#g_bat')), 10000);
     check('Status: Heap mit Tiefststand', (await t('#g_heap')) === '176 KB (Tiefststand 146 KB)', await t('#g_heap'));
@@ -884,20 +878,8 @@ async function runCli(page, cmd) {
     check('IP: Haken weg -> wieder DHCP', await until(async () => { const c = (await st()).cfg; return c.ip === '' && c.pending === false; }), JSON.stringify((await st()).cfg));
     await page.screenshot({ path: out + '/12_ip.png', fullPage: true });
 
-    // ---------- Akku verbaut (E48) ----------
-    const st0 = async () => page.evaluate(async () => (await fetch('/api/status')).json());
-    check('Akku-Einstellung: anfangs automatisch', await until(async () => (await page.$eval('#batMode', e => e.value)) === 'auto'));
-    await page.select('#batMode', 'no');
-    await page.click('#batSave');
-    check('Akku-Einstellung: "nein" übernommen', await until(async () => (await t('#batMsg')) === 'Übernommen' &&
-          (await st0()).gateway.battery.mode === 'no'), await t('#batMsg'));
-    await page.select('#batMode', 'auto');
-    await page.click('#batSave');
-    check('Akku-Einstellung: zurück auf automatisch', await until(async () => (await st0()).gateway.battery.mode === 'auto'));
-    await page.evaluate(() => fetch('/mock/battery?state=absent'));
-
     // ---------- Kanal-API (E43) ----------
-    const api =(path, hdr) => page.evaluate(async (p, h) => { const r = await fetch(p, { headers: h || {} }); return { code: r.status, j: await r.json() }; }, path, hdr);
+    const api = (path, hdr) => page.evaluate(async (p, h) => { const r = await fetch(p, { headers: h || {} }); return { code: r.status, j: await r.json() }; }, path, hdr);
     check('API: anfangs aus', await until(async () => (await t('#ak_state')).startsWith('aus')) && await page.$eval('#akOff', e => e.hidden));
     check('API: aus -> 403', (await api('/api/v1/channels', { 'X-API-Key': 'x' })).code === 403);
     await page.click('#akNew');
