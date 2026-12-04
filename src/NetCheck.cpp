@@ -1,6 +1,7 @@
 #include "NetCheck.h"
 
 #include <WiFi.h>
+#include <new>
 #include <esp_netif.h>
 #include <esp_netif_net_stack.h>
 #include <lwip/etharp.h>
@@ -193,30 +194,51 @@ bool net_check::ping(const char* host, uint32_t& rttMs, char* ipOut, size_t ipLe
   cfg.task_stack_size = 3072;
   IP_ADDR4(&cfg.target_addr, ip[0], ip[1], ip[2], ip[3]);
 
-  PingCtx ctx;
-  ctx.done = xSemaphoreCreateBinary();
-  ctx.replies = 0;
-  ctx.bestRtt = 0;
-  if (!ctx.done) { snprintf(err, errLen, "kein Speicher"); return false; }
+  // Kontext auf dem Heap (E50): esp_ping_stop() setzt nur ein Flag, der
+  // Ping-Thread bringt das laufende Paket noch zu Ende und ruft DANACH
+  // on_ping_end mit cb_args auf. Lag der Kontext auf dem Stack und war die
+  // Funktion schon zurückgekehrt, griff onPingEnd auf freigegebenen Speicher
+  // zu (Panic in xQueueGenericSend, Coredump .151 vom 2026-12-04).
+  PingCtx* ctx = new (std::nothrow) PingCtx();
+  if (!ctx) { snprintf(err, errLen, "kein Speicher"); return false; }
+  ctx->done = xSemaphoreCreateBinary();
+  ctx->replies = 0;
+  ctx->bestRtt = 0;
+  if (!ctx->done) { delete ctx; snprintf(err, errLen, "kein Speicher"); return false; }
 
   esp_ping_callbacks_t cbs = {};
-  cbs.cb_args = &ctx;
+  cbs.cb_args = ctx;
   cbs.on_ping_success = onPingSuccess;
   cbs.on_ping_end = onPingEnd;
   esp_ping_handle_t h = nullptr;
   if (esp_ping_new_session(&cfg, &cbs, &h) != ESP_OK) {
-    vSemaphoreDelete(ctx.done);
+    vSemaphoreDelete(ctx->done);
+    delete ctx;
     snprintf(err, errLen, "Ping-Sitzung fehlgeschlagen");
     return false;
   }
   esp_ping_start(h);
-  bool ended = xSemaphoreTake(ctx.done, pdMS_TO_TICKS(5000)) == pdTRUE;
-  esp_ping_stop(h);
+  bool ended = xSemaphoreTake(ctx->done, pdMS_TO_TICKS(5000)) == pdTRUE;
+  bool hung = false;
+  if (!ended) {
+    // Anhalten und auf das Ende der laufenden Runde warten (höchstens ein
+    // Paket-Timeout, 1 s), erst dann ist der Kontext sicher frei.
+    esp_ping_stop(h);
+    hung = true;
+    ended = xSemaphoreTake(ctx->done, pdMS_TO_TICKS(3000)) == pdTRUE;
+  }
   esp_ping_delete_session(h);
-  vSemaphoreDelete(ctx.done);
-  if (!ended) { snprintf(err, errLen, "Ping hängt"); return false; }
-  if (ctx.replies == 0) { snprintf(err, errLen, "keine Antwort"); return false; }
-  rttMs = ctx.bestRtt;
+  if (!ended) {
+    // Ende nie gemeldet: Kontext bewusst NICHT freigeben (kleines Leck statt
+    // Absturz, der Ping-Thread kann ihn noch benutzen).
+    snprintf(err, errLen, "Ping hängt");
+    return false;
+  }
+  uint32_t replies = ctx->replies, best = ctx->bestRtt;
+  vSemaphoreDelete(ctx->done);
+  delete ctx;
+  if (replies == 0) { snprintf(err, errLen, hung ? "Ping hängt" : "keine Antwort"); return false; }
+  rttMs = best;
   err[0] = 0;
   return true;
 }

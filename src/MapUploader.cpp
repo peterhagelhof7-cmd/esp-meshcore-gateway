@@ -215,7 +215,8 @@ void taskFn(void*) {
       g_pending_known = false;
       snprintf(g_last_msg, sizeof(g_last_msg), "Bekannte Repeater: %d ok, %d Fehler", ok, fail);
       unlock();
-      event_log::addf("MAP", "Bekannte Repeater auf Karte: %d ok, %d Fehler", ok, fail);
+      event_log::addf("MAP", "Bekannte Repeater auf Karte: %d ok, %d Fehler (Stack frei min. %u B)", ok, fail,
+                      (unsigned)uxTaskGetStackHighWaterMark(nullptr));
     }
 
     g_busy = false;
@@ -237,7 +238,9 @@ void begin() {
   g_auto_hours = p.getUShort("auto_h", DEFAULT_AUTO_HOURS);
   p.end();
   if (g_auto_hours) g_next_auto_ms = millis() + BOOT_DELAY_MS;
-  xTaskCreatePinnedToCore(taskFn, "mapup", 16384, nullptr, 1, &g_task, 0);   // TLS braucht Stack
+  // TLS braucht Stack; 16 KB reichten nicht sicher (Panic in der ECDSA-Prüfung
+  // des TLS-Handshakes, Coredump .79.5, E50) -> 24 KB.
+  xTaskCreatePinnedToCore(taskFn, "mapup", 24576, nullptr, 1, &g_task, 0);
 }
 
 void loop(GatewayMesh& mesh) {

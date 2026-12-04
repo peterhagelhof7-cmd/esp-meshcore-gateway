@@ -153,6 +153,9 @@ Flashen auf Hardware nur nach Ansage.
 - **0.12.1 (E49, Branch feature/0.12.1): Absturz-Speicherabzug** – `CRASH`-Zeilen im Ereignis-Log + `/api/coredump/*`.
   Danach auf .151 die Panics zur vollen Stunde (03.12. 09:00, 04.12. 04:00 und 23:00 unter 0.13.0) auswerten; dafür
   die `firmware.elf` von 0.13.0 aus dem Tag neu bauen. Ab jetzt zu jedem Release die `firmware.elf` aufbewahren.
+  Ausgewertet 2026-12-05 → E50: Ping-Check-Absturz (NetCheck, Zeiger auf freigegebenen Speicher) und
+  Karten-Upload-Absturz (TLS, Stack 16 → 24 KB) behoben. 0.12.1 muss noch den 15-min-Kurztest auf .79.5 bestehen
+  (erster 0.12.1-Build war taub).
 - **0.13.0 verworfen (2026-12-04) – .79.5 wird je nach Lage des Codes im Flash taub, Ursache ungeklärt**
   (Befund, Bisect- und Takt-Tabelle: hw-testplan §16). Nicht die Akku-Logik: nie ausgeführter Füllcode reicht;
   80/160 MHz helfen nicht zuverlässig; TCXO und FEM-Pins in Ordnung. **Pflicht vor jedem Release:** 15-min-Kurztest

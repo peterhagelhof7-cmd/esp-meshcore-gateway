@@ -1038,3 +1038,21 @@ es erst ab ESP-IDF 5 und fehlt deshalb. Keine Weboberfläche in diesem Schritt.
 **exakt passende** `firmware.elf` auflösen, den ganzen Abzug mit `esp-coredump info_corefile -t raw -c <abzug.elf>
 firmware.elf`. Folge: Zu jedem Release muss die `firmware.elf` aufbewahrt werden (GitHub-Release-Asset oder
 Nextcloud-Kopie).
+
+## E50 – Zwei Absturzursachen aus den Speicherabzügen behoben (2026-12-05, User: „ja, bau die beiden Fixes in 0.12.1 ein“), 0.12.1
+
+Erste Auswertung mit E49 (Abzüge per `/api/coredump/download`, aufgelöst mit der aus dem Tag neu gebauten `firmware.elf`):
+
+1. **.151, Panic 2026-12-04 23:00 unter 0.13.0 (auch die beiden davor):** Task `ping` (esp_ping-Thread),
+   LoadProhibited in `xQueueGenericSend` ← `onPingEnd` (`src/NetCheck.cpp`) ← `esp_ping_thread`. Ursache:
+   `net_check::ping()` wartete höchstens 5 s auf das Ende, rief bei Zeitüberschreitung `esp_ping_stop` +
+   `esp_ping_delete_session` auf, löschte die Semaphore und kehrte zurück – der Kontext lag auf dem Stack.
+   `esp_ping_stop` setzt aber nur ein Flag; der Ping-Thread beendet das laufende Paket und ruft **danach**
+   `on_ping_end` mit dem alten Zeiger auf (ESP-IDF `ping_sock.c`). Trifft bei unerreichbaren Ping-Zielen und Last
+   auf Core 0. Fix: Kontext auf dem Heap, nach `esp_ping_stop` bis 3 s auf das Ende warten, erst dann freigeben;
+   kommt nie ein Ende, wird er bewusst nicht freigegeben (kleines Leck statt Absturz). Fehler bestand seit E25/E40.
+2. **.79.5, Panic (vermutlich 2026-11-26) unter 0.12.0:** Task `mapup` (Karten-Upload, E47), LoadProhibited
+   (Adresse 0x3c) in `mbedtls_mpi_add_abs` während der ECDSA-Prüfung im TLS-Handshake
+   (`ssl_parse_server_key_exchange`). Wahrscheinlich Stack zu knapp (16 KB). Fix: 24 KB; nach jedem Upload steht
+   der minimal freie Stack in der Log-Zeile „Bekannte Repeater auf Karte … (Stack frei min. N B)“. Falls der
+   Absturz wiederkehrt, als Nächstes den Speicherort der mbedTLS-Puffer (internes RAM/PSRAM) prüfen.
