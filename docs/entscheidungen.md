@@ -1070,9 +1070,9 @@ Erste Auswertung mit E49 (Abzüge per `/api/coredump/download`, aufgelöst mit d
   erkennt die Weboberfläche schon als Fehler). Anmeldungen mit Gast-/Nur-Lese-Passwort stehen nur noch im RAM, nicht in
   der gespeicherten Zugriffsliste. Pakete ohne CRC werden verworfen. Ist Fluten für „*“ gesperrt, gilt das jetzt auch für
   Pakete mit Transport-Code 0. Der Repeater liest alle 60 s Akku und Sensoren (für Telemetrie-Abos).
-- **Offen:** Empfang auf .79.5 (Taubheit, hw-testplan §16) ist damit nicht nachweislich behoben. Vor jeder weiteren
+- **Offen:** Die Ursache der Taubheit auf .79.5 (hw-testplan §16) bleibt ungeklärt. Vor jeder weiteren
   Verwendung 15-min-Kurztest auf .79.5.
 
 **Verifikation (2026-12-25):** Build V4 + R8 grün (Flash je 24,4 %, 0 Warnungen in `src/`), Host-Tests grün, UI-Test
 271 bestanden, 3 Fehler. Diese drei brauchen einen echten Sensormeter unter der Beispieladresse 10.10.0.148 und
-scheitern auch mit dem unveränderten Stand von `main`. Nicht geflasht.
+scheitern auch mit dem unveränderten Stand von `main`. 15-min-Kurztest auf .79.5 bestanden (hw-testplan §17).

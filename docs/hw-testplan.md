@@ -240,3 +240,15 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
     Vor jedem künftigen Release: Kurztest (15 min) auf .79.5, ob Pakete und Empfangsfehler ankommen.
     Ansätze für später: Wartezeiten im Funkpfad (FEM-Einschalten nur 1 ms, Aufwachen aus dem Schlaf beim
     Regelungs-Reset), `agc.reset.interval 0` als Versuch, Verhalten an MeshCore melden.
+
+## 17. 0.14.0 mit MeshCore 1.19.0 (E51)
+
+- **15-min-Kurztest auf .79.5 (2026-12-25, OTA von 0.12.0, app0, Image nach 60 s gültig): BESTANDEN, nicht taub.**
+  recv 10, Empfangsfehler 12, sent 11, NF −95 bis −99, kein Neustart, kein Aussetzer. Einstellungen, Kanäle und
+  Zugriffsliste vor/nach identisch.
+- **Noch nicht bewertet: Empfangsmenge.** 0.12.0 hatte davor im Schnitt über 16 Tage 25 Pakete und 18 Fehler je 15 min. Eine
+  einzelne Viertelstunde sagt dazu nichts Sicheres → nach 24 h erneut vergleichen.
+- Speicherabzug von .79.5 (Panic 2026-12-09 unter 0.12.0): Task `ping`, Adresse 0x234 = gleiches Bild wie der in E50
+  behobene Fehler. Karten-Upload lief einmal ohne Absturz, Stack frei min. 21240 B.
+- [ ] 24 h Dauerlauf: Empfang je 15 min, Neustarts, `CRASH`-Zeilen
+- [ ] V4-R8: nur gebaut, nicht auf Hardware getestet
