@@ -16,7 +16,11 @@
 // Kanalnachrichten (zu viel Volumen für den Flash, bleiben im RAM-Log).
 namespace event_log {
   static const size_t FILE_MAX_BYTES = 64 * 1024;
+#ifdef GATEWAY_LITE
+  static const size_t BUF_BYTES = 5 * 1024;        // ohne PSRAM (E52)
+#else
   static const size_t BUF_BYTES = 8 * 1024;        // RAM-Puffer (PSRAM)
+#endif
   static const size_t FLUSH_BYTES = 4 * 1024;
   static const uint32_t FLUSH_INTERVAL_MS = 15UL * 60UL * 1000UL;
 
@@ -45,4 +49,9 @@ namespace event_log {
   // frisch geholten Speicher (bevorzugt PSRAM). Freigabe mit free().
   // nullptr = kein Speicher.
   char* snapshot(size_t& len);
+
+  // Ohne PSRAM (E52) passt das Log (bis 128 KB) nicht am Stück ins RAM: stückweise
+  // lesen. Vorher flush() aufrufen; pos zählt über alte + aktuelle Datei.
+  // Wechselt die Datei während des Lesens, fehlt ein Stück. 0 = Ende.
+  size_t readAt(size_t pos, uint8_t* out, size_t maxLen);
 }

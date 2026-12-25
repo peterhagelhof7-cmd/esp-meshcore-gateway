@@ -5,7 +5,9 @@
 #include "SmPoller.h"
 #include "ZbxForwarder.h"
 #include "RemoteAdmin.h"
-#include "MapUploader.h"
+#ifndef GATEWAY_LITE
+  #include "MapUploader.h"
+#endif
 
 #include <helpers/AdvertDataHelpers.h>
 #include <helpers/TxtDataHelpers.h>
@@ -204,6 +206,7 @@ void GatewayMesh::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, u
   AdvertDataParser parser(app_data, app_data_len);
   if (parser.isValid()) {
     remote::onAdvert(id.pub_key, parser.getName(), parser.getType(), packet->getPathHashCount(), packet->getSNR());
+#ifndef GATEWAY_LITE
     // E47: gehörtes Advert als Rohpaket für den Karten-Uploader merken.
     uint8_t raw[MAX_TRANS_UNIT];
     int n = packet->writeTo(raw);
@@ -211,6 +214,7 @@ void GatewayMesh::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, u
       map_uploader::captureHeard(raw, (uint8_t)n, id.pub_key, parser.hasName() ? parser.getName() : nullptr,
                                  parser.getType(), parser.hasLatLon(), timestamp);
     }
+#endif
   }
 }
 

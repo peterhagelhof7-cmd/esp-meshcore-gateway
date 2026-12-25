@@ -7,7 +7,11 @@
 // "since"-Sequenz nur neue Zeilen abholt (docs/entscheidungen.md E10).
 class LogBuffer {
 public:
+#ifdef GATEWAY_LITE
+  static const size_t LINE_LEN = 212;
+#else
   static const size_t LINE_LEN = 256;
+#endif
 
   struct Line {
     uint32_t seq;

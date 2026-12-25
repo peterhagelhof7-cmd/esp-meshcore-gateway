@@ -11,11 +11,19 @@
 // und werden mit der lokalen Community abgestimmt. Die Weboberfläche warnt,
 // solange keine Region angelegt ist.
 
+#ifdef HELTEC_LORA_V3
+const char* profile::NAME = "HanseMesh-Empfehlung Repeater Heltec V3 (ländlich)";
+#else
 const char* profile::NAME = "HanseMesh-Empfehlung Repeater Heltec V4 (ländlich)";
+#endif
 
 const ProfileEntry profile::ENTRIES[] = {
   {"set radio 869.618,62.5,8,8", "get radio", "869.618,62.5,8,8", "EU/UK Narrow, Standard in Deutschland (Neustart nötig)"},
+#ifdef HELTEC_LORA_V3
+  {"set tx 22", "get tx", "22", "Heltec V3 ohne PA: ca. 160 mW am Ausgang, ERP mit Antenne prüfen"},
+#else
   {"set tx 17", "get tx", "17", "Heltec V4 mit PA: ca. 520 mW am Ausgang, ERP mit Antenne prüfen"},
+#endif
   {"set dutycycle 10", "get dutycycle", "10.0%", "gesetzliche 10 % im 60-Minuten-Fenster"},
   {"set flood.max 10", "get flood.max", "10", "Scoped Floods enden nach 10 Hops"},
   {"set flood.max.unscoped 5", "get flood.max.unscoped", "5", "ländlich 5 (dicht 2-3)"},
@@ -31,8 +39,10 @@ const ProfileEntry profile::ENTRIES[] = {
   {"set int.thresh 0", "get int.thresh", "0", "bringt in 1.16/1.17 nichts"},
   {"set agc.reset.interval 60", "get agc.reset.interval", "60", "Empfänger-Regelung regelmäßig zurücksetzen"},
   {"set multi.acks 1", "get multi.acks", "1", "zuverlässigere Zustellung"},
+#ifndef HELTEC_LORA_V3   // Gründe gelten nur für den V4 (PA/LNA), V3 behält den MeshCore-Standard (E52)
   {"set radio.rxgain off", "get radio.rxgain", "off", "1.17.1 auf V4: Vorverstärker hebt Noise Floor auf ca. -84 dBm"},
   {"set radio.fem.rxgain off", "get radio.fem.rxgain", "off", "nur V4.3: FEM-LNA hebt Signal und Rauschen gleich, kein SNR-Gewinn (V4.2: entfällt)"},
+#endif
 };
 
 const size_t profile::COUNT = sizeof(profile::ENTRIES) / sizeof(profile::ENTRIES[0]);

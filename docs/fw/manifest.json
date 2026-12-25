@@ -2,6 +2,47 @@
     "flash_size":  "16MB",
     "releases":  [
                      {
+                         "version":  "0.15.0",
+                         "built":  "2026-12-25",
+                         "status":  "untested",
+                         "meshcore":  "1.19.0",
+                         "variants":  {
+                                          "v3":  {
+                                                     "name":  "Heltec WiFi LoRa 32 V3 Lite (ESP32-S3FN8, ohne PSRAM)",
+                                                     "project":  "MESHCORE-GW-HELTEC-V3-LITE",
+                                                     "psram_cap":  0,
+                                                     "flash_size":  "8MB",
+                                                     "confirm":  true,
+                                                     "files":  [
+                                                                   {
+                                                                       "name":  "bootloader.bin",
+                                                                       "address":  0,
+                                                                       "size":  15104,
+                                                                       "sha256":  "1776e4dd896a69d0a5c2e79957b0e2a88aa4129b1381d6478683515a1f6af343"
+                                                                   },
+                                                                   {
+                                                                       "name":  "partitions.bin",
+                                                                       "address":  32768,
+                                                                       "size":  3072,
+                                                                       "sha256":  "1d9cca96de0fe07ad7fc0648b9878ddecd9ce565e38b589ad20fea698ed4c80c"
+                                                                   },
+                                                                   {
+                                                                       "name":  "boot_app0.bin",
+                                                                       "address":  57344,
+                                                                       "size":  8192,
+                                                                       "sha256":  "f94c5d786a7a8fab06ac5d10e33bf37711a6697636dc037559ea19cc410a17f0"
+                                                                   },
+                                                                   {
+                                                                       "name":  "firmware.bin",
+                                                                       "address":  65536,
+                                                                       "size":  1470352,
+                                                                       "sha256":  "a1cf7c7268677cac63190605ef60ed5f3ebc625830b6847e80e29a5156f9c97a"
+                                                                   }
+                                                               ]
+                                                 }
+                                      }
+                     },
+                     {
                          "version":  "0.14.0",
                          "built":  "2026-12-25",
                          "status":  "test",

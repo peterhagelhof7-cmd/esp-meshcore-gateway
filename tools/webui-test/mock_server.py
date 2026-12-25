@@ -19,8 +19,14 @@ def index_html():
     return src.split('R"HTML(', 1)[1].rsplit(')HTML"', 1)[0].encode('utf-8')
 
 
+LITE = os.environ.get('GW_LITE') == '1'   # Heltec V3 Lite (E52): ohne PSRAM, ohne Karten-Upload
+
+
 def load_profile():
     src = open(os.path.join(ROOT, 'Profile.cpp'), encoding='utf-8').read()
+    # Board-Zweige wie der Präprozessor auflösen (E52)
+    src = re.sub(r'#ifdef HELTEC_LORA_V3\n(.*?)#else\n(.*?)#endif\n', lambda m: m.group(1 if LITE else 2), src, flags=re.S)
+    src = re.sub(r'#ifndef HELTEC_LORA_V3[^\n]*\n(.*?)#endif\n', lambda m: '' if LITE else m.group(1), src, flags=re.S)
     name = re.search(r'profile::NAME = "([^"]*)"', src).group(1)
     entries = []
     for m in re.finditer(r'\{"([^"]*)", (nullptr|"[^"]*"), (nullptr|"[^"]*"), "([^"]*)"\}', src):
@@ -298,6 +304,7 @@ chans = FakeChannels()
 _ini = open(os.path.join(ROOT, '..', 'platformio.ini'), encoding='utf-8').read()
 GW_VERSION = re.search(r"GATEWAY_VERSION='\"([^\"]+)\"'", _ini).group(1)
 GW_PROJECT = re.search(r"GATEWAY_PROJECT_ID='\"([^\"]+)\"'", _ini).group(1)   # erstes = V4
+if LITE: GW_PROJECT = 'MESHCORE-GW-HELTEC-V3-LITE'
 MARKER = re.compile(rb'MCGW-FW-ID:([A-Za-z0-9._+\-]+):([A-Za-z0-9._+\-]+):MCGW-FW-END')
 
 
@@ -983,7 +990,7 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({'gateway': {'version': GW_VERSION, 'uptime_ms': 1000, 'free_heap': 180000, 'cpu_mhz': 240, 'chip_temp_c': CHIP_TEMP,
                                    'battery': BATTERY,
                                    'project': GW_PROJECT, 'partition': 'app0', 'image_state': 'gültig',
-                                   'min_free_heap': 150000, 'psram_total': 2097152, 'psram_free': 1800000, 'psram_min_free': 1750000},
+                                   'min_free_heap': 150000, 'psram_total': 2097152, 'psram_free': 1800000, 'psram_min_free': 1750000, **({'lite': True, 'max_block': 31000, 'psram_total': 0, 'psram_free': 0, 'psram_min_free': 0} if LITE else {})},
               'node': {'name': p['name'], 'pubkey': 'ab' * 32, 'role': 'repeater', 'firmware': 'v1.18.0', 'build_date': '15 Oct 2026',
                        'lat': p['lat'], 'lon': p['lon'], 'forwarding': p['repeat'] == 'on'},
               'radio': {'freq': p['freq'], 'bw': p['bw'], 'sf': p['sf'], 'cr': p['cr'], 'tx_power': p['tx']},

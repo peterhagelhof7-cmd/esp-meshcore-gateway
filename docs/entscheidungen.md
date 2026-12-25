@@ -1076,3 +1076,26 @@ Erste Auswertung mit E49 (Abzüge per `/api/coredump/download`, aufgelöst mit d
 **Verifikation (2026-12-25):** Build V4 + R8 grün (Flash je 24,4 %, 0 Warnungen in `src/`), Host-Tests grün, UI-Test
 271 bestanden, 3 Fehler. Diese drei brauchen einen echten Sensormeter unter der Beispieladresse 10.10.0.148 und
 scheitern auch mit dem unveränderten Stand von `main`. 15-min-Kurztest auf .79.5 bestanden (hw-testplan §17).
+
+## E52 – „Lite“-Variante für den Heltec V3 (2026-12-25, User: „ja, V3-Testbau auf eigenem Zweig anlegen, ohne das listing auf der karte wird dies die "lite" variante“), 0.15.0
+
+Der Heltec V3 (ESP32-S3FN8, SX1262) hat **kein PSRAM** und 8 MB Flash, keinen PA/FEM und einen USB-Seriell-Chip.
+Env `gateway_heltec_v3_lite`, Schalter `GATEWAY_LITE`, OTA-Merkmal `MESHCORE-GW-HELTEC-V3-LITE`. Branch `feature/v3-lite`.
+
+- **Ohne Karten-Upload (E47):** Der TLS-Aufbau braucht zu viel RAM. `MapUploader.cpp` wird nicht gebaut, die Routen
+  `/api/mapupload` fehlen, die Weboberfläche blendet den Abschnitt aus (`gateway.lite` in `/api/status`).
+- **Kleinere Puffer** (bisher rund 270 KB im PSRAM, jetzt rund 95 KB im internen RAM): Konsole 40, Pakete 35, Kanäle 30, Meldungen 15 Zeilen
+  zu 212 Zeichen; 2 statt 4 CLI-Aufträge; 6 statt 16 wartende Zabbix-Alarme; Ereignis-Log-Puffer 5 KB.
+- **Log-Download** wird stückweise aus den Dateien gesendet, statt bis zu 128 KB am Stück im RAM zu halten.
+- **TX 22 dBm** (Upstream-Standard, ca. 160 mW ohne PA). `radio.rxgain`/`radio.fem.rxgain` stehen nicht im V3-Profil, die
+  Begründung gilt nur für den V4; der V3 behält den MeshCore-Standard.
+- Flash: `default_8MB.csv`, je 3,2 MB App-Slot, Coredump-Partition vorhanden (E49 funktioniert).
+- `/api/status` nennt zusätzlich `max_block` (größter freier Block): ohne PSRAM der entscheidende Wert.
+
+**Offen:** nichts davon lief bisher auf einem V3. Vor allem der freie Speicher im Betrieb (geschätzt 50–60 KB, Rechnung aus
+den V4-Werten) ist zu messen: Start, Weboberfläche mit mehreren Reitern, Sensormeter-Abfrage, OTA, 24 h. 
+
+**Veröffentlichung (2026-12-25, User: „kein v3 hier, wir releasen als ungetestet“ und „keine lite v4, nur für v3 die lite“):**
+0.15.0 gibt es nur für den V3, Status `untested` in Web-Flasher und GitHub-Release (Pre-release). V4/V4-R8 bauen
+weiter mit vollem Umfang, bekommen aber keine 0.15.0. Der Flasher erkennt „ohne PSRAM + 8 MB Flash“, das trifft auch
+auf andere S3-Boards zu, daher Pflicht-Häkchen „V3“ vor dem Schreiben. Er bietet je Board nur vorhandene Versionen an.

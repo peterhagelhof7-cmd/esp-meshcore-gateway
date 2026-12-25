@@ -473,7 +473,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padd
 <p class="hint">Senden (z. B. Unwetter- und NINA-Warnungen von home-central): nur in den oben freigegebenen Kanal, höchstens <span id="akPerH">10</span> Nachrichten pro Stunde, <span class="mono">POST /api/v1/send</span> mit den Feldern <span class="mono">channel</span> und <span class="mono">text</span>. Zu lange Texte werden gekürzt.</p>
 </section>
 
-<section style="margin-top:16px">
+<section style="margin-top:16px" id="mapSec">
 <h2>Öffentliche Karte</h2>
 <dl>
 <dt>Upload-Schlüssel</dt><dd><span class="mono" id="mapKey">–</span></dd>
@@ -517,6 +517,9 @@ window.onhashchange=()=>show(location.hash.slice(1));
 
 /* ---------- Status ---------- */
 let hostTouched=false,ipTouched=false,lastWifi=null;
+let gwLite=false;
+// Heltec V3 (ohne PA/FEM): andere Hinweise als beim V4 (E52)
+const V3HINT=[['tx','Heltec V3 ohne PA: 22 ≈ 160 mW am Ausgang. Grenze: 27 dBm ERP inkl. Antenne.'],['radio.rxgain','V3: MeshCore-Standard ist an'],['radio.fem.rxgain','nur Heltec V4.3']];
 async function refresh(){
   try{
     const r=await fetch('/api/status',{cache:'no-store'});
@@ -546,13 +549,15 @@ async function refresh(){
     set('w_mode',modes[w.mode]||w.mode);set('w_ssid',w.ssid);set('w_ip',w.ip);
     set('w_rssi',w.rssi?w.rssi+' dBm':null);set('w_host',w.hostname+(w.hostname_auto?' (wie Gerätename)':''));set('w_mac',w.mac);
     const gw=j.gateway,kb=b=>Math.round(b/1024);
-    set('g_heap',kb(gw.free_heap)+' KB'+(gw.min_free_heap?' (Tiefststand '+kb(gw.min_free_heap)+' KB)':''));
+    set('g_heap',kb(gw.free_heap)+' KB'+(gw.min_free_heap?' (Tiefststand '+kb(gw.min_free_heap)+' KB'+(gw.max_block?', größter Block '+kb(gw.max_block)+' KB':'')+')':''));
     set('g_psram',gw.psram_total?kb(gw.psram_total-gw.psram_free)+' von '+kb(gw.psram_total)+' KB belegt ('+Math.round(100*(gw.psram_total-gw.psram_free)/gw.psram_total)+' %, frei min. '+kb(gw.psram_min_free)+' KB)':null);
     set('g_chip',typeof j.gateway.chip_temp_c==='number'?j.gateway.chip_temp_c.toFixed(1)+' °C':null);
     const bt=j.gateway.battery;
     set('g_bat',!bt?null:bt.state==='present'?bt.text+' · '+(bt.mv/1000).toFixed(2).replace('.',',')+' V'+(bt.percent!==null?' (ca. '+bt.percent+' %)':'')
       :bt.state==='absent'?bt.text+(bt.reason?' ('+bt.reason+')':''):bt.text+' …');
     set('fw_ver',j.gateway.version+' (MeshCore '+n.firmware+')');set('fw_proj',j.gateway.project);
+    gwLite=!!gw.lite;$('mapSec').hidden=gwLite;
+    if(/-V3/.test(gw.project||''))V3HINT.forEach(([k,h])=>{const f=F.find(x=>x.k===k),b=$('fb_'+k);f.h=h;if(b)b.querySelector('small').textContent=h});
     set('fw_part',j.gateway.partition+' · '+j.gateway.image_state);
     $('wifiPill').textContent=(modes[w.mode]||w.mode)+' · '+w.ip;
     if(!hostTouched){$('hostAuto').checked=w.hostname_auto!==false;$('hostname').value=w.hostname;$('hostname').disabled=$('hostAuto').checked}
@@ -1731,7 +1736,7 @@ function mapTake(j){
   const busy=!!j.busy;['mapSelf','mapKnown','mapNewKey'].forEach(id=>$(id).disabled=busy);
   if(busy)setTimeout(mapLoad,1500);
 }
-async function mapLoad(){try{mapTake(await (await fetch('/api/mapupload',{cache:'no-store'})).json())}catch(e){}}
+async function mapLoad(){if(gwLite)return;try{mapTake(await (await fetch('/api/mapupload',{cache:'no-store'})).json())}catch(e){}}
 async function mapPost(action,okText,confirmText,extra){
   if(confirmText&&!confirm(confirmText))return;
   try{mapTake(await postForm('/api/mapupload',Object.assign({action},extra||{})));$('mapMsg').textContent=okText;$('mapMsg').className='msg ok';setTimeout(mapLoad,1500)}

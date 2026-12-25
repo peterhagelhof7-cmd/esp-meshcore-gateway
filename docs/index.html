@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeshCore-Gateway Flasher</title>
-<meta name="description" content="Web-Flasher für das MeshCore-Gateway auf dem Heltec WiFi LoRa 32 V4 und V4-R8 mit Board-Prüfung vor dem Flashen.">
+<meta name="description" content="Web-Flasher für das MeshCore-Gateway auf dem Heltec WiFi LoRa 32 V4, V4-R8 und V3 (Lite, ungetestet) mit Board-Prüfung vor dem Flashen.">
 <style>
 :root{--bg:#f3f4f6;--card:#fff;--line:#e5e7eb;--txt:#111827;--muted:#6b7280;--acc:#2563eb;--acc-txt:#fff;
   --ok:#047857;--ok-bg:#ecfdf5;--bad:#b91c1c;--bad-bg:#fef2f2;--warn:#92400e;--warn-bg:#fffbeb;--mono-bg:#f9fafb}
@@ -46,7 +46,7 @@ a{color:var(--acc)}
 <body>
 <main>
 <h1>MeshCore-Gateway – Web-Flasher</h1>
-<p class="sub">Heltec WiFi LoRa 32 V4 und V4-R8 · Firmware <b id="fwVer">…</b> · <a href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway/blob/main/docs/admin-guide.md">Admin-Handbuch</a> · <a href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway">Quellcode</a></p>
+<p class="sub">Heltec WiFi LoRa 32 V4 und V4-R8, V3 als Lite-Variante (ungetestet) · Firmware <b id="fwVer">…</b> · <a href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway/blob/main/docs/admin-guide.md">Admin-Handbuch</a> · <a href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway">Quellcode</a></p>
 
 <section id="sReq">
 <h2>Vorbereitung</h2>
@@ -69,6 +69,7 @@ a{color:var(--acc)}
 <dt>MAC</dt><dd id="iMac"></dd>
 </dl>
 <div class="msg" id="checkMsg"></div>
+<label class="chk" id="v3Wrap" hidden><input type="checkbox" id="v3Ok"><span><b>Auf der Platine steht „Heltec WiFi LoRa 32 V3“.</b> Andere ESP32-S3-Boards mit 8 MB Flash sehen für den Flasher gleich aus, die Firmware passt aber nur zum V3.</span></label>
 </section>
 
 <section id="sFlash">
@@ -92,8 +93,11 @@ a{color:var(--acc)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.2.0/crypto-js.min.js"></script>
 <script type="module">
 // Ablauf (docs/entscheidungen.md E35):
-//  1. Verbinden, Chip lesen. Erlaubt ist nur ESP32-S3 mit 16 MB Flash; die
-//     eFuse PSRAM_CAP entscheidet die Variante (2 = 2 MB = V4, 1 = 8 MB = V4-R8).
+//  1. Verbinden, Chip lesen. Erlaubt ist nur ESP32-S3; eFuse PSRAM_CAP und
+//     Flash-Größe entscheiden die Variante (2 = 2 MB = V4, 1 = 8 MB = V4-R8, je 16 MB
+//     Flash; 0 = ohne PSRAM + 8 MB Flash = V3 Lite, E52). Der V3 ist so nicht sicher
+//     erkennbar -> Bestätigung von Hand (variant.confirm).
+//     Nicht jede Version gibt es für jedes Board -> passende Version wählen.
 //  2. Dateien der gewählten Version laden (E38: manifest.json führt mehrere,
 //     vorausgewählt ist die neueste bewährte), SHA-256 und das Board-Merkmal
 //     "MCGW-FW-ID:<Board>:<Version>:" in firmware.bin prüfen.
@@ -109,11 +113,21 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const F = window.gwFlasher = {
   manifest: null, release: null, loader: null, variant: null,
 
-  statusText: { stable: 'bewährt', test: 'neu, in Test' },
+  statusText: { stable: 'bewährt', test: 'neu, in Test', untested: 'ungetestet' },
 
-  // Vorauswahl: neueste bewährte Version, sonst die neueste
-  defaultRelease(manifest) {
-    return manifest.releases.find(r => r.status === 'stable') || manifest.releases[0];
+  // Vorauswahl: neueste bewährte Version, sonst die neueste (key = nur Versionen für dieses Board)
+  defaultRelease(manifest, key) {
+    const rs = manifest.releases.filter(r => !key || r.variants[key]);
+    return rs.find(r => r.status === 'stable') || rs.find(r => r.status === 'test') || rs[0];
+  },
+
+  // Versionen sperren, die es für das erkannte Board nicht gibt (key leer = alle frei)
+  limitReleases(key) {
+    for (const o of $('fwSel').options) o.disabled = !!key && !F.manifest.releases.find(r => r.version === o.value).variants[key];
+    if (key && !F.release.variants[key]) {
+      const r = F.selectRelease(F.defaultRelease(F.manifest, key).version);
+      log('Version für dieses Board: ' + r.version + ' (' + F.statusText[r.status] + ')');
+    }
   },
 
   selectRelease(version) {
@@ -125,6 +139,10 @@ const F = window.gwFlasher = {
     if (r.status === 'stable') {
       $('fwNote').className = 'hint';
       $('fwNote').textContent = 'Bewährte Version (gebaut ' + r.built + mc + ').';
+    } else if (r.status === 'untested') {
+      $('fwNote').className = 'hint warn';
+      $('fwNote').textContent = 'UNGETESTET (gebaut ' + r.built + mc + '): nur für ' + Object.values(r.variants).map(v => v.name).join(', ') +
+        '. Lief noch auf keinem echten Gerät. Nur zum Ausprobieren, Rückmeldungen gern über GitHub.';
     } else {
       $('fwNote').className = 'hint warn';
       $('fwNote').textContent = 'Neue Version (gebaut ' + r.built + mc + '), läuft noch nicht lange im Echtbetrieb. Für den Dauerbetrieb die bewährte Version wählen.';
@@ -133,14 +151,18 @@ const F = window.gwFlasher = {
   },
 
   // Variante aus den gelesenen Chipdaten, oder {error}
-  pickVariant(info, manifest, release = F.release) {
-    if (!/ESP32-S3/i.test(info.chip)) return { error: 'Kein ESP32-S3 (' + info.chip + '). Das ist kein Heltec V4.' };
-    if (info.flashSize !== manifest.flash_size) return { error: 'Flash ' + info.flashSize + ' statt ' + manifest.flash_size + '. Das ist kein Heltec V4.' };
-    for (const [key, v] of Object.entries(release.variants)) {
-      if (v.psram_cap === info.psramCap) return { key, ...v };
+  pickVariant(info, manifest) {
+    if (!/ESP32-S3/i.test(info.chip)) return { error: 'Kein ESP32-S3 (' + info.chip + '). Das ist kein Heltec V4 oder V3.' };
+    let need = '';
+    for (const r of manifest.releases) for (const [key, v] of Object.entries(r.variants)) {
+      if (v.psram_cap !== info.psramCap) continue;
+      const flash = v.flash_size || manifest.flash_size;
+      if (flash === info.flashSize) return { key, ...v, flash_size: flash };
+      need = flash;
     }
+    if (need) return { error: 'Flash ' + info.flashSize + ' statt ' + need + '. Das ist kein Heltec V4 oder V3.' };
     const what = info.psramCap === 0 ? 'ohne PSRAM' : 'mit PSRAM-Kennung ' + info.psramCap;
-    return { error: 'ESP32-S3 ' + what + ': passt zu keiner Gateway-Variante (V4 = 2 MB, V4-R8 = 8 MB PSRAM).' };
+    return { error: 'ESP32-S3 ' + what + ': passt zu keiner Gateway-Variante (V4 = 2 MB, V4-R8 = 8 MB, V3 = kein PSRAM).' };
   },
 
   async sha256hex(bytes) {
@@ -200,6 +222,8 @@ const F = window.gwFlasher = {
 function resetUi() {
   F.variant = null;
   $('btnFlash').disabled = true;
+  $('v3Wrap').hidden = true; $('v3Ok').checked = false;
+  if (F.manifest) F.limitReleases('');
   $('btnReset').hidden = true;
   $('btnCheck').disabled = false;
   $('chipInfo').hidden = true;
@@ -233,7 +257,9 @@ $('btnCheck').onclick = async () => {
     F.variant = v;
     msg('checkMsg', 'ok', '<b>Erkannt: ' + esc(v.name) + '</b><br>Passende Firmware: <code>' + esc(v.project) + '</code> (Version unten wählen)');
     log('Variante: ' + v.key + ' (' + v.project + ')');
-    $('btnFlash').disabled = false;
+    F.limitReleases(v.key);
+    $('v3Wrap').hidden = !v.confirm;
+    $('btnFlash').disabled = !!v.confirm;   // V3: erst nach Bestätigung
     $('btnReset').hidden = false;
   } catch (e) {
     const t = e && e.name === 'NotFoundError' ? 'Kein Gerät ausgewählt.' : (e.message || String(e));
@@ -244,14 +270,18 @@ $('btnCheck').onclick = async () => {
   }
 };
 
+$('v3Ok').onchange = () => { $('btnFlash').disabled = !(F.variant && F.loader && $('v3Ok').checked); };
+
 $('btnReset').onclick = async () => { await F.disconnect(); resetUi(); log('— zurückgesetzt'); };
 
 $('btnFlash').onclick = async () => {
   const v = F.variant, L = F.loader, rel = F.release;
-  if (!v || !L || !rel) return;
+  if (!v || !L || !rel || (v.confirm && !$('v3Ok').checked)) return;
+  $('v3Wrap').hidden = true;
   $('btnFlash').disabled = true; $('btnCheck').disabled = true; $('btnReset').hidden = true; $('fwSel').disabled = true;
   hideMsg('flashMsg');
   try {
+    if (!rel.variants[v.key]) throw new Error('Version ' + rel.version + ' gibt es für dieses Board nicht.');
     log('— Version ' + rel.version + ' (' + F.statusText[rel.status] + '): Dateien laden und prüfen …');
     const files = await F.loadFiles(v.key, rel);
     // Gegenprobe direkt vor dem Schreiben, gleiche Verbindung
@@ -264,7 +294,7 @@ $('btnFlash').onclick = async () => {
     msg('flashMsg', 'warn', erase ? 'Lösche Flash und schreibe … (ca. 1–2 min, USB nicht trennen)' : 'Schreibe … (ca. 1 min, USB nicht trennen)');
     log('— Schreiben' + (erase ? ' mit vollständigem Löschen' : '') + ' …');
     await L.writeFlash({
-      fileArray: files, flashMode: 'dio', flashFreq: '80m', flashSize: F.manifest.flash_size,
+      fileArray: files, flashMode: 'dio', flashFreq: '80m', flashSize: v.flash_size,
       eraseAll: erase, compress: true,
       reportProgress: (i, written, size) => { done[i] = files[i].data.length * written / size;
         $('prog').value = Math.round(100 * done.reduce((a, b) => a + b, 0) / total); },

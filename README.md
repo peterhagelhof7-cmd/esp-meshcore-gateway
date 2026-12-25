@@ -6,7 +6,8 @@ in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 
 Aktuelle bewährte Version: **0.12.0** (auf Basis von MeshCore **repeater-v1.18.0**),
 für Heltec WiFi LoRa 32 V4 und V4-R8. **In Test:** 0.14.0 auf Basis von MeshCore **repeater-v1.19.0**.
-Im Web-Flasher sind beide und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
+**Ungetestet:** 0.15.0 nur für den Heltec WiFi LoRa 32 **V3** (Lite-Variante, siehe unten).
+Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
 
 ## Funktionen
 
@@ -28,7 +29,7 @@ Im Web-Flasher sind beide und auch ältere Versionen wählbar, vorausgewählt is
 
 **Betrieb**
 - Firmware-Update per Weboberfläche mit Board- und Versionsprüfung, automatischer Rollback bei Absturz
-- Web-Flasher im Browser (Chrome/Edge) mit Versionsauswahl und Erkennung V4 / V4-R8
+- Web-Flasher im Browser (Chrome/Edge) mit Versionsauswahl und Erkennung V4 / V4-R8 / V3 (V3 mit Bestätigung)
 - WLAN-Einrichtung über Hotspot, Hostname folgt dem Gerätenamen, NTP-Zeit
 - Statusseiten auf dem OLED-Display, Sicherung und Wiederherstellung der Einstellungen
 - Eintrag in die öffentliche Karte map.meshcore.io – eigener Knoten und gehörte Repeater, manuell oder automatisch
@@ -67,6 +68,16 @@ Im Web-Flasher sind beide und auch ältere Versionen wählbar, vorausgewählt is
 - **Teststand:** Auf einem Heltec V4.3 lief ein erster Empfangstest über 15 Minuten ohne Neustart und mit unveränderten
   Einstellungen. Der Vergleich der Empfangsmenge mit 0.12.0 über einen längeren Zeitraum steht noch aus.
   Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**. Für den Dauerbetrieb bitte 0.12.0 verwenden.
+
+## Neu in 0.15.0 (nur Heltec V3, ungetestet)
+
+- **Lite-Variante für den Heltec WiFi LoRa 32 V3.** Der V3 hat kein PSRAM, deshalb sind die Protokoll-Puffer kleiner
+  und der **Eintrag in die öffentliche Karte fehlt**. Die übrigen Funktionen sind enthalten.
+- **UNGETESTET:** Die Firmware ist nur gebaut und lief **noch auf keinem echten V3**. Ob der Arbeitsspeicher im
+  Dauerbetrieb reicht, ist offen. Nur zum Ausprobieren; Rückmeldungen gern als GitHub-Issue.
+- **Sendeleistung:** voreingestellt 22 dBm (ca. 160 mW, der V3 hat keinen Zusatzverstärker). Antenne vor dem Einschalten
+  anschrauben und die erlaubte Leistung prüfen.
+- **Für V4 und V4-R8 gibt es keine 0.15.0** und keine Lite-Variante; dort bleibt es bei 0.12.0 (bewährt) und 0.14.0 (in Test).
 
 ## 0.13.0 zurückgezogen (2026-12-04)
 
@@ -121,7 +132,7 @@ Die Akku-Funktion kommt in einer späteren Version wieder.
 **Web-Flasher:** https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/
 
 Chrome oder Edge am Computer, Board per USB anschließen. Der Flasher prüft vor dem Schreiben, welches
-Board angeschlossen ist (ESP32-S3 mit 16 MB Flash; 2 MB PSRAM = V4, 8 MB PSRAM = V4-R8), und spielt nur
+Board angeschlossen ist (ESP32-S3 mit 16 MB Flash; 2 MB PSRAM = V4, 8 MB PSRAM = V4-R8; ohne PSRAM mit 8 MB Flash = V3 Lite nach Bestätigung), und spielt nur
 die dazu passende Firmware auf. Danach öffnet das Gateway den WLAN-Hotspot `installer` (Passwort
 `installer`), Einrichtung unter http://192.168.4.1.
 

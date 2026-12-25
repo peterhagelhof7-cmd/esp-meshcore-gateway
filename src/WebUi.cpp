@@ -22,7 +22,9 @@
 #include "OtaUpdate.h"
 #include "Profile.h"
 #include "RemoteAdmin.h"
-#include "MapUploader.h"
+#ifndef GATEWAY_LITE
+  #include "MapUploader.h"
+#endif
 #include "RemoteFormat.h"
 #include "RuleEngine.h"
 #include "SmConfig.h"
@@ -98,6 +100,10 @@ static void handleStatus(AsyncWebServerRequest* req) {
   // Tiefststand seit dem Start und PSRAM (Dauerlauf-Beobachtung)
   j += ",\"min_free_heap\":";
   j += String(ESP.getMinFreeHeap());
+#ifdef GATEWAY_LITE
+  j += ",\"lite\":true,\"max_block\":";   // ohne PSRAM zählt der größte freie Block (E52)
+  j += String(ESP.getMaxAllocHeap());
+#endif
   j += ",\"psram_total\":";
   j += String(ESP.getPsramSize());
   j += ",\"psram_free\":";
@@ -502,6 +508,7 @@ static void handleApiKeyPost(AsyncWebServerRequest* req) {
   req->send(200, "application/json", apiKeyJson(s));
 }
 
+#ifndef GATEWAY_LITE
 // --- Karten-Uploader (E47) ---
 static void handleMapGet(AsyncWebServerRequest* req) {
   if (!checkAuth(req)) return;
@@ -533,6 +540,7 @@ static void handleMapPost(AsyncWebServerRequest* req) {
   }
   req->send(200, "application/json", map_uploader::statusJson());
 }
+#endif
 
 // ---------------------------------------------------------------------------
 // Fernkonsole (E42): andere Repeater per Funk verwalten
@@ -696,7 +704,11 @@ static void sendLog(AsyncWebServerRequest* req, LogBuffer& log) {
   j.reserve(4096);
   j += "{\"lines\":[";
   bool gap = false;
+#ifdef GATEWAY_LITE
+  uint32_t next = log.appendJson(since, 20, j, gap);   // Rest holt die Seite nach (E52)
+#else
   uint32_t next = log.appendJson(since, 60, j, gap);
+#endif
   j += "],\"next\":";
   j += String(next);
   j += ",\"gap\":";
@@ -920,6 +932,12 @@ static void handleLogInfo(AsyncWebServerRequest* req) {
 
 static void handleLogDownload(AsyncWebServerRequest* req) {
   if (!checkAuth(req)) return;
+#ifdef GATEWAY_LITE
+  // Zu groß fürs RAM ohne PSRAM: direkt aus den Dateien senden (E52)
+  event_log::flush();
+  AsyncWebServerResponse* r = req->beginChunkedResponse("text/plain; charset=utf-8",
+      [](uint8_t* out, size_t maxLen, size_t index) -> size_t { return event_log::readAt(index, out, maxLen); });
+#else
   size_t len = 0;
   char* raw = event_log::snapshot(len);
   if (!raw) {
@@ -935,6 +953,7 @@ static void handleLogDownload(AsyncWebServerRequest* req) {
         memcpy(out, buf.get() + index, n);
         return n;
       });
+#endif
   if (!req->hasParam("inline")) {
     String name = "meshcore-gw-log-" + network.hostname() + ".txt";
     r->addHeader("Content-Disposition", "attachment; filename=\"" + name + "\"");
@@ -1138,8 +1157,10 @@ void web_ui::begin() {
   server.on(AsyncURIMatcher::exact("/api/v1/send"), HTTP_POST, handleApiSend);
   server.on(AsyncURIMatcher::exact("/api/apikey"), HTTP_GET, handleApiKeyGet);
   server.on(AsyncURIMatcher::exact("/api/apikey"), HTTP_POST, handleApiKeyPost);
+#ifndef GATEWAY_LITE
   server.on(AsyncURIMatcher::exact("/api/mapupload"), HTTP_GET, handleMapGet);
   server.on(AsyncURIMatcher::exact("/api/mapupload"), HTTP_POST, handleMapPost);
+#endif
   server.on(AsyncURIMatcher::exact("/api/remote"), HTTP_GET, handleRemoteGet);
   server.on(AsyncURIMatcher::exact("/api/remote/login"), HTTP_POST, handleRemoteLogin);
   server.on(AsyncURIMatcher::exact("/api/remote/cmd"), HTTP_POST, handleRemoteCmd);

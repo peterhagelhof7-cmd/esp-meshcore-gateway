@@ -23,7 +23,9 @@
 #include "Profile.h"
 #include "RemoteAdmin.h"
 #include "GatewayStatus.h"
-#include "MapUploader.h"
+#ifndef GATEWAY_LITE
+  #include "MapUploader.h"
+#endif
 #include "NetworkManager.h"
 #include "OtaUpdate.h"
 #include "SmConfig.h"
@@ -32,14 +34,19 @@
 #include "WebUi.h"
 
 #if !defined(ESP32)
-  #error "Das Gateway ist nur für ESP32-S3 (Heltec V4) gedacht"
+  #error "Das Gateway ist nur für ESP32-S3 (Heltec V4, V3 Lite) gedacht"
 #endif
 #if ESP32_CPU_FREQ != 240
   #error "ESP32_CPU_FREQ muss 240 sein (build_unflags in platformio.ini prüfen)"
 #endif
 // Werks-Defaults nach hansemesh.de (E15), müssen zum Profil passen.
-#if LORA_TX_POWER != 17 || LORA_CR != 8
-  #error "LORA_TX_POWER muss 17 und LORA_CR 8 sein (build_unflags in platformio.ini prüfen)"
+#ifdef HELTEC_LORA_V3
+  #define GW_TX_DEFAULT 22   // ohne PA
+#else
+  #define GW_TX_DEFAULT 17   // V4 mit PA
+#endif
+#if LORA_TX_POWER != GW_TX_DEFAULT || LORA_CR != 8
+  #error "LORA_TX_POWER muss 17 (V3: 22) und LORA_CR 8 sein (build_unflags in platformio.ini prüfen)"
 #endif
 
 #ifdef DISPLAY_CLASS
@@ -160,7 +167,9 @@ void setup() {
   board.setInhibitSleep(true);   // WLAN + Webserver vertragen keinen Light-Sleep
   gateway_status::begin();
   gateway_status::update();      // erster Snapshot, bevor der Webserver Anfragen annimmt
+#ifndef GATEWAY_LITE
   map_uploader::begin();         // Karten-Uploader (E47): Schlüssel laden, Core-0-Task
+#endif
   gw_config.begin();
   network.setNameSource([]() -> const char* { return the_mesh.getNodePrefs()->node_name; });
   network.begin();
@@ -274,7 +283,9 @@ void loop() {
     gateway_status::update();
     next_status_update = millis() + STATUS_UPDATE_INTERVAL_MS;
   }
+#ifndef GATEWAY_LITE
   map_uploader::loop(the_mesh);   // baut bei Bedarf ein eigenes Advert (E47)
+#endif
 
   // Powersaving: board.sleep() kehrt wegen setInhibitSleep(true) sofort zurück
   // (ESP32Board::sleep -> delay(1)), der Upstream-Aufruf bleibt trotzdem drin.

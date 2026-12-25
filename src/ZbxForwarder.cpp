@@ -38,7 +38,11 @@ struct Incoming {
   uint32_t rxMs;
 };
 
+#ifdef GATEWAY_LITE
+static const int MAX_PENDING = 6;   // ohne PSRAM (E52)
+#else
 static const int MAX_PENDING = 16;
+#endif
 static const uint32_t RETRY_MS = 30000;
 static const uint32_t GIVE_UP_MS = 3600000UL;
 

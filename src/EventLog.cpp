@@ -224,4 +224,20 @@ char* snapshot(size_t& len) {
   return out;
 }
 
+size_t readAt(size_t pos, uint8_t* out, size_t maxLen) {
+  if (!s_lock) return 0;
+  xSemaphoreTake(s_lock, portMAX_DELAY);
+  size_t oldLen = fileSize(OLD);
+  const char* path = OLD;
+  if (pos >= oldLen) { path = CUR; pos -= oldLen; }
+  size_t n = 0;
+  File f = SPIFFS.exists(path) ? SPIFFS.open(path, FILE_READ) : File();
+  if (f) {
+    if (pos < f.size() && f.seek(pos)) n = f.read(out, maxLen);
+    f.close();
+  }
+  xSemaphoreGive(s_lock);
+  return n;
+}
+
 }  // namespace event_log

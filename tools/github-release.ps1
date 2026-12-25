@@ -23,6 +23,7 @@ $fwDir = Join-Path $root 'docs\fw'
 $variants = [ordered]@{
     v4 = @{ Id = 'MESHCORE-GW-HELTEC-V4';    Asset = 'meshcore-gateway-heltec-v4';    Board = 'Heltec WiFi LoRa 32 V4 / V4.3 (2 MB PSRAM)' }
     r8 = @{ Id = 'MESHCORE-GW-HELTEC-V4-R8'; Asset = 'meshcore-gateway-heltec-v4-r8'; Board = 'Heltec WiFi LoRa 32 V4-R8 (8 MB PSRAM)' }
+    v3 = @{ Id = 'MESHCORE-GW-HELTEC-V3-LITE'; Asset = 'meshcore-gateway-heltec-v3-lite'; Board = 'Heltec WiFi LoRa 32 V3 – Lite (ohne PSRAM)' }
 }
 
 if ($Promote) {
@@ -53,6 +54,7 @@ $assets = @()
 $rows = @()
 $sums = @()
 foreach ($key in $variants.Keys) {
+    if (-not $rel.variants.$key) { continue }   # Version gibt es für dieses Board nicht
     $v = $variants[$key]
     $src = Join-Path $fwDir "$Version\$key\firmware.bin"
     if (-not (Test-Path $src)) { throw "$src fehlt" }
@@ -77,7 +79,7 @@ if ($NotesFile) {
     if (-not $m.Success) { throw "Abschnitt '## Neu in $Version' fehlt in README.md (oder -NotesFile angeben)" }
     $intro = "## Neu in $Version`n`n" + $m.Groups[1].Value.Trim()
 }
-$state = if ($rel.status -eq 'stable') { '**Status: bewährt.**' } else { '**Status: in Test.**' }
+$state = if ($rel.status -eq 'stable') { '**Status: bewährt.**' } elseif ($rel.status -eq 'untested') { '**Status: UNGETESTET – nur gebaut, lief noch auf keinem echten Gerät.**' } else { '**Status: in Test.**' }
 $mc = if ($rel.meshcore) { " Basis: MeshCore repeater-v$($rel.meshcore)." } else { '' }
 
 $notes = @(

@@ -2,10 +2,17 @@
 
 #include <esp_heap_caps.h>
 
+#ifdef GATEWAY_LITE   // ohne PSRAM (E52): zusammen ca. 27 KB statt 200 KB
+LogBuffer console_log(40);
+LogBuffer packet_log(35);
+LogBuffer channel_log(30);
+LogBuffer alert_log(15);
+#else
 LogBuffer console_log(150);
 LogBuffer packet_log(300);
 LogBuffer channel_log(200);
 LogBuffer alert_log(100);
+#endif
 
 LogBuffer::LogBuffer(size_t capacity) : _cap(capacity) {}
 

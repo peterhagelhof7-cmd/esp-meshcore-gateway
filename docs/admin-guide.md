@@ -37,6 +37,7 @@ die Überwachung da, nicht für die Mesh-Pakete.
 |---|---|---|
 | Heltec WiFi LoRa 32 **V4** | ESP32-S3R2, 2 MB PSRAM | `MESHCORE-GW-HELTEC-V4` |
 | Heltec WiFi LoRa 32 **V4-R8** | ESP32-S3R8, 8 MB PSRAM | `MESHCORE-GW-HELTEC-V4-R8` |
+| Heltec WiFi LoRa 32 **V3** (Lite, **ungetestet**, ohne Karten-Eintrag) | ESP32-S3FN8, ohne PSRAM, 8 MB Flash | `MESHCORE-GW-HELTEC-V3-LITE` |
 
 Beide haben unterschiedliche Pins. Die falsche Firmware lässt sich weder mit dem Web-Flasher noch per
 Firmware-Update aufspielen: beide prüfen das Board.
@@ -77,6 +78,9 @@ nicht auf USB zugreifen. Treiber sind nicht nötig, das V4 hat USB direkt im Chi
 2. **„Verbinden & prüfen“** → Port auswählen (meist „USB JTAG/serial debug unit“).
 3. Der Flasher liest Chip, Flash und PSRAM und zeigt das Ergebnis:
    - **„Erkannt: Heltec WiFi LoRa 32 V4 …“** (oder V4-R8) → passt, weiter mit Schritt 4.
+   - **„Erkannt: … V3 Lite …“** → auf der Platine nachsehen, ob dort wirklich „V3“ steht, und das Häkchen setzen.
+     Andere ESP32-S3-Boards mit 8 MB Flash sehen für den Flasher gleich aus. Diese Firmware ist **ungetestet**.
+     Port am V3: „CP210x USB to UART“ (unter Windows ggf. Treiber von Silicon Labs nötig).
    - **„Nicht geeignet“** → anderes Board, es wird nichts geschrieben.
 
    Bis hierhin wird **nichts** geschrieben. Ein laufendes Gateway startet beim Prüfen einmal neu, die Einstellungen
@@ -355,6 +359,8 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
     (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
     installiert hat, spielt 0.12.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
+  - **ungetestet 0.15.0**, nur für den V3 (Lite, ohne Karten-Eintrag; lief noch auf keinem echten Gerät):
+    [V3 Lite](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.15.0/v3/firmware.bin)
   - **in Test 0.14.0** (MeshCore 1.19.0, zwei Abstürze behoben; V4-R8 nicht auf Hardware getestet):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/r8/firmware.bin)
@@ -399,7 +405,7 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 | Problem | Lösung |
 |---|---|
 | Flasher findet kein Gerät | Datenkabel prüfen; PRG halten, RST drücken, PRG loslassen; anderen USB-Port |
-| Flasher: „Nicht geeignet“ | Kein Heltec V4/V4-R8 (z. B. V3 oder anderes ESP32-Board) |
+| Flasher: „Nicht geeignet“ | Kein Heltec V4, V4-R8 oder V3 (anderes ESP32-Board) |
 | Hotspot `installer` erscheint nicht | Display-Seite 1 prüfen; nach Neuinstallation ca. 30 s warten |
 | Weboberfläche nicht erreichbar | IP auf Display-Seite 1 oder im Router; Hostname = Gerätename in Kleinbuchstaben |
 | Passwort vergessen | Web-Flasher mit „komplett löschen“, neu einrichten (Werkspasswort `password`). Ein Backup mit Schlüsseln stellt danach die alte Identität und alle Einstellungen wieder her, ohne Backup ist der Knoten neu. |

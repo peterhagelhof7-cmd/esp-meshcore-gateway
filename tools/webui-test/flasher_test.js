@@ -49,14 +49,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('Wahl: S3 + 2 MB PSRAM -> v4', (await pick({ chip: s3, psramCap: 2, flashSize: '16MB' })) === 'v4');
   check('Wahl: S3 + 8 MB PSRAM -> r8', (await pick({ chip: s3, psramCap: 1, flashSize: '16MB' })) === 'r8');
   let r = await pick({ chip: s3, psramCap: 0, flashSize: '16MB' });
-  check('Wahl: S3 ohne PSRAM -> abgelehnt', r.startsWith('ERR ESP32-S3 ohne PSRAM'), r);
+  check('Wahl: S3 ohne PSRAM mit 16 MB -> abgelehnt', r.startsWith('ERR Flash 16MB statt 8MB'), r);
+  check('Wahl: S3 ohne PSRAM mit 8 MB -> v3', (await pick({ chip: s3, psramCap: 0, flashSize: '8MB' })) === 'v3');
+  r = await pick({ chip: s3, psramCap: 3, flashSize: '16MB' });
+  check('Wahl: S3 mit unbekanntem PSRAM -> abgelehnt', r.startsWith('ERR ESP32-S3 mit PSRAM-Kennung 3'), r);
   r = await pick({ chip: 'ESP32-D0WD-V3 (revision v3.1)', psramCap: -1, flashSize: '4MB' });
   check('Wahl: klassischer ESP32 -> abgelehnt', r.startsWith('ERR Kein ESP32-S3'), r);
   r = await pick({ chip: s3, psramCap: 2, flashSize: '8MB' });
   check('Wahl: S3 mit 8 MB Flash -> abgelehnt', r.startsWith('ERR Flash 8MB'), r);
 
   // --- Datei-Prüfung ---
-  for (const rel of manifest.releases) for (const key of ['v4', 'r8']) {
+  for (const rel of manifest.releases) for (const key of Object.keys(rel.variants)) {
     r = await page.evaluate(async (k, ver) => { try { const f = await gwFlasher.loadFiles(k, gwFlasher.manifest.releases.find(x => x.version === ver)); return f.map(x => x.address + ':' + x.data.length).join(','); } catch (e) { return 'ERR ' + e.message; } }, key, rel.version);
     const exp = rel.variants[key].files.map(f => f.address + ':' + f.size).join(',');
     check('Dateien ' + rel.version + ' ' + key + ': Größe, SHA-256, Merkmal ok', r === exp, r);
@@ -136,8 +139,32 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   check('R8: ohne Löschen -> Einstellungen bleiben (Meldung)', s.w.calls[0].eraseAll === false && s.flash.includes('behält WLAN und Einstellungen'), s.flash);
   await page.$eval('#optErase', e => { e.checked = true; });
 
-  // 3) Ungeeignetes Board -> nichts schreiben
+  // V3 Lite (E52): nur mit Bestätigung, eigene Version, 8 MB Flash
+  const opt = () => page.$$eval('#fwSel option', os => os.filter(o => !o.disabled).map(o => o.value).join(','));
+  const v3rel = manifest.releases.filter(r => r.variants.v3);
   await install({ chip: s3, features: ['Wi-Fi', 'BLE'], psramCap: 0, flashSize: '8MB' });
+  await page.click('#btnCheck');
+  await waitFor(async () => (await state()).check.includes('Erkannt'));
+  s = await state();
+  check('V3: erkannt, aber erst nach Bestätigung freigegeben', s.check.includes('V3 Lite') && s.btn && !(await page.$eval('#v3Wrap', e => e.hidden)), s.check);
+  check('V3: nur passende Versionen wählbar, automatisch gewählt', (await opt()) === v3rel.map(r => r.version).join(',') && (await page.$eval('#fwSel', e => e.value)) === v3rel[0].version, await opt());
+  check('V3: Hinweis ungetestet', (await text('#fwNote')).startsWith('UNGETESTET'), await text('#fwNote'));
+  await page.click('#v3Ok');
+  check('V3: nach Bestätigung freigegeben', !(await state()).btn);
+  await page.click('#btnFlash');
+  await waitFor(async () => (await state()).flash.includes(' ok '));
+  s = await state();
+  check('V3: Lite-Firmware mit 8 MB geschrieben', s.w.calls.length === 1 && s.w.calls[0].size === '8MB' && JSON.stringify(s.w.calls[0].files) === JSON.stringify(exp('v3', v3rel[0])) && s.flash.includes('HELTEC-V3-LITE'), JSON.stringify(s.w.calls) + ' | ' + s.flash);
+  // V4 anschließen, während die reine V3-Version gewählt ist -> springt auf die bewährte V4-Version
+  await install({ chip: s3, features: ['Wi-Fi'], psramCap: 2, flashSize: '16MB' });
+  await page.click('#btnCheck');
+  await waitFor(async () => (await state()).check.includes('LoRa 32 V4'));
+  check('V4 nach V3: Version zurück auf bewährt, V3-Version gesperrt', (await page.$eval('#fwSel', e => e.value)) === def.version && !(await opt()).split(',').includes(v3rel[0].version) && await page.$eval('#v3Wrap', e => e.hidden) && !(await state()).btn, await opt());
+
+  await page.click('#btnReset');   // trennen, sonst bleibt Prüfen gesperrt
+  await sleep(300);
+  // 3) Ungeeignetes Board -> nichts schreiben
+  await install({ chip: s3, features: ['Wi-Fi', 'BLE'], psramCap: 0, flashSize: '4MB' });
   await page.click('#btnCheck');
   await waitFor(async () => (await state()).check.includes('on'));
   s = await state();

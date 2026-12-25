@@ -20,7 +20,11 @@ struct CliJob {
 
 // 4 Plätze à ca. 14 KB, im PSRAM. Fertige Jobs bleiben abrufbar, bis ihr Platz
 // für einen neuen Job gebraucht wird (ältester fertiger zuerst).
+#ifdef GATEWAY_LITE
+static const size_t SLOTS = 2;   // ohne PSRAM (E52)
+#else
 static const size_t SLOTS = 4;
+#endif
 static CliJob* s_jobs = nullptr;
 static uint32_t s_nextId = 1;
 static SemaphoreHandle_t s_lock = nullptr;

@@ -16,7 +16,8 @@ if (-not (Get-Command g++ -ErrorAction SilentlyContinue)) {
 
 $envs = @(
     @{ Name = 'gateway_heltec_v4';    Id = 'MESHCORE-GW-HELTEC-V4' },
-    @{ Name = 'gateway_heltec_v4_r8'; Id = 'MESHCORE-GW-HELTEC-V4-R8' }
+    @{ Name = 'gateway_heltec_v4_r8'; Id = 'MESHCORE-GW-HELTEC-V4-R8' },
+    @{ Name = 'gateway_heltec_v3_lite'; Id = 'MESHCORE-GW-HELTEC-V3-LITE' }
 )
 if ($Build) {
     foreach ($e in $envs) {
