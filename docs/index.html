@@ -109,7 +109,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const F = window.gwFlasher = {
   manifest: null, release: null, loader: null, variant: null,
 
-  statusText: { stable: 'bewährt', test: 'neu, in Erprobung' },
+  statusText: { stable: 'bewährt', test: 'neu, in Test' },
 
   // Vorauswahl: neueste bewährte Version, sonst die neueste
   defaultRelease(manifest) {

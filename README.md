@@ -5,7 +5,8 @@ offizielle CLI, Kanäle senden und empfangen, Grenzwert-Meldungen von Sensormete
 in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 
 Aktuelle bewährte Version: **0.12.0** (auf Basis von MeshCore **repeater-v1.18.0**),
-für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versionen wählbar.
+für Heltec WiFi LoRa 32 V4 und V4-R8. **In Test:** 0.14.0 auf Basis von MeshCore **repeater-v1.19.0**.
+Im Web-Flasher sind beide und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
 
 ## Funktionen
 
@@ -53,6 +54,19 @@ für Heltec WiFi LoRa 32 V4 und V4-R8. Im Web-Flasher sind auch ältere Versione
 - **Kanal-API:** Kanäle und Nachrichten für andere Systeme im LAN abrufbar, geschützt mit einem API-Schlüssel, der
   auf dem Gerät erzeugt wird – z. B. zum Weiterleiten eines Kanals nach Telegram. Optional Senden in einen
   freigegebenen Kanal (max. 10 pro Stunde), etwa für Unwetter- und Katastrophenwarnungen (DWD, NINA/KATWARN).
+
+## Neu in 0.14.0 (in Test)
+
+- **MeshCore 1.19.0** (vorher 1.18.0) mit RadioLib 7.8.1. Darin unter anderem: Fehler behoben, durch den lange
+  Konsolenantworten Speicher überschreiben konnten; neue Anmeldungen verdrängen keinen Admin mehr aus der vollen
+  Zugriffsliste; Pakete ohne Prüfsumme werden verworfen; Nur-Lese-Passwort `ro.password`.
+- **Zwei Abstürze behoben:** im Ping-Check bei nicht erreichbaren Zielen und beim Eintragen in die öffentliche Karte.
+- **Absturz-Auswertung:** Nach einem Absturz stehen Stelle und Aufrufkette als `CRASH` im Ereignis-Log.
+- **Geändert:** Admin-, Gast- und Nur-Lese-Passwort müssen verschieden sein. Anmeldungen mit Gast- oder
+  Nur-Lese-Passwort gelten nur noch bis zum nächsten Neustart des Gateways.
+- **Teststand:** Auf einem Heltec V4.3 lief ein erster Empfangstest über 15 Minuten ohne Neustart und mit unveränderten
+  Einstellungen. Der Vergleich der Empfangsmenge mit 0.12.0 über einen längeren Zeitraum steht noch aus.
+  Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**. Für den Dauerbetrieb bitte 0.12.0 verwenden.
 
 ## 0.13.0 zurückgezogen (2026-12-04)
 
@@ -120,11 +134,11 @@ PlatformIO, Envs `gateway_heltec_v4` und `gateway_heltec_v4_r8`. MeshCore liegt 
 
 - Host-Tests: `tools\host-test.ps1 -Build`
 - Web-UI-Test gegen Mock: `tools/webui-test` (`README.md` dort)
-- Flasher-Dateien aktualisieren: `tools\flasher-update.ps1 -Build` (neue Version als „in Erprobung“, ältere bleiben
+- Flasher-Dateien aktualisieren: `tools\flasher-update.ps1 -Build` (neue Version als „in Test“, ältere bleiben
   wählbar), nach Bewährung `-Promote <Version>`, alte mit `-Remove <Version>`; danach `docs/fw/` committen
   und die Download-Links in `docs/admin-guide.md` Abschnitt 7 anpassen
 - GitHub-Release mit OTA-Dateien (bei **jeder** Version, nach Tag-Push): `tools\github-release.ps1` hängt die
-  `firmware.bin` beider Boards als `meshcore-gateway-heltec-v4[-r8]-<Version>.bin` an (in Erprobung = Pre-release),
+  `firmware.bin` beider Boards als `meshcore-gateway-heltec-v4[-r8]-<Version>.bin` an (in Test = Pre-release),
   nach Bewährung `tools\github-release.ps1 -Promote <Version>`
 
 Kanal-API für andere Systeme (ab 0.10.0): [`docs/api.md`](docs/api.md).

@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.12.0, MeshCore 1.18.0 (0.13.0 zurückgezogen, siehe §7).
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.12.0, MeshCore 1.18.0 (0.14.0 mit MeshCore 1.19.0 in Test, 0.13.0 zurückgezogen, siehe §7).
 
 **Inhalt**
 
@@ -82,7 +82,7 @@ nicht auf USB zugreifen. Treiber sind nicht nötig, das V4 hat USB direkt im Chi
    Bis hierhin wird **nichts** geschrieben. Ein laufendes Gateway startet beim Prüfen einmal neu, die Einstellungen
    bleiben.
 4. **Version** wählen. Vorausgewählt ist die neueste **bewährte** Version, die schon länger im Echtbetrieb läuft.
-   Eine Version **„neu, in Erprobung“** ist getestet, läuft aber noch nicht lange auf echten Gateways; für den
+   Eine Version **„neu, in Test“** ist getestet, läuft aber noch nicht lange auf echten Gateways; für den
    Dauerbetrieb die bewährte nehmen.
 5. **Flash vorher komplett löschen**: bei der Erstinstallation oder wenn vorher eine andere Firmware lief
    **angehakt lassen**. Das löscht WLAN, Kanäle, Einstellungen und die **Knoten-Identität** (das Gateway bekommt
@@ -355,6 +355,9 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
     (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
     installiert hat, spielt 0.12.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
+  - **in Test 0.14.0** (MeshCore 1.19.0, zwei Abstürze behoben; V4-R8 nicht auf Hardware getestet):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/r8/firmware.bin)
   - bewährt 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/r8/firmware.bin)
@@ -409,7 +412,7 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 Das **Ereignis-Log** (System) hält Starts, Startgrund, WLAN-Wechsel, Befehle (Passwörter maskiert), Meldungen,
 Updates und Rollbacks fest und überlebt Neustarts.
 
-**Abstürze (ab 0.12.1):** Startet das Gateway mit „ABSTURZ (Panic)“ oder einem Watchdog neu, hat es einen
+**Abstürze (ab 0.14.0):** Startet das Gateway mit „ABSTURZ (Panic)“ oder einem Watchdog neu, hat es einen
 Speicherabzug in den Flash geschrieben. Beim Start steht dann einmal im Ereignis-Log eine `CRASH`-Zeile mit Task,
 Absturzadresse (PC), Ursache und Aufrufkette. Den ganzen Abzug gibt es per API (angemeldet als `admin`):
 

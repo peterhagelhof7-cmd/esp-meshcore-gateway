@@ -77,7 +77,7 @@ if ($NotesFile) {
     if (-not $m.Success) { throw "Abschnitt '## Neu in $Version' fehlt in README.md (oder -NotesFile angeben)" }
     $intro = "## Neu in $Version`n`n" + $m.Groups[1].Value.Trim()
 }
-$state = if ($rel.status -eq 'stable') { '**Status: bewährt.**' } else { '**Status: in Erprobung.**' }
+$state = if ($rel.status -eq 'stable') { '**Status: bewährt.**' } else { '**Status: in Test.**' }
 $mc = if ($rel.meshcore) { " Basis: MeshCore repeater-v$($rel.meshcore)." } else { '' }
 
 $notes = @(
