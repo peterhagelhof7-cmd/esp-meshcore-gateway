@@ -621,12 +621,12 @@ const CMDS=['ver','board','clock','clock sync','time ','advert','advert.zerohop'
 'tempradio ','password ','setperm ','get acl','powersaving','powersaving on','powersaving off',
 'get name','get radio','get freq','get tx','get repeat','get lat','get lon','get advert.interval','get flood.advert.interval',
 'get flood.max','get flood.max.unscoped','get flood.max.advert','get af','get dutycycle','get rxdelay','get txdelay','get direct.txdelay',
-'get int.thresh','get agc.reset.interval','get multi.acks','get allow.read.only','get guest.password','get owner.info','get path.hash.mode',
+'get int.thresh','get agc.reset.interval','get multi.acks','get allow.read.only','get guest.password','get ro.password','get advert.loc','get owner.info','get path.hash.mode',
 'get loop.detect','get cad','get radio.rxgain','get radio.fem.rxgain','get adc.multiplier','get prv.key',
 'get bridge.enabled','get bridge.delay','get bridge.source','get bridge.baud','get bridge.channel','get bridge.secret',
 'set name ','set radio ','set freq ','set tx ','set repeat ','set lat ','set lon ','set advert.interval ','set flood.advert.interval ',
 'set flood.max ','set flood.max.unscoped ','set flood.max.advert ','set af ','set dutycycle ','set rxdelay ','set txdelay ','set direct.txdelay ',
-'set int.thresh ','set agc.reset.interval ','set multi.acks ','set allow.read.only ','set guest.password ','set owner.info ','set path.hash.mode ',
+'set int.thresh ','set agc.reset.interval ','set multi.acks ','set allow.read.only ','set guest.password ','set ro.password ','set advert.loc ','set owner.info ','set path.hash.mode ',
 'set loop.detect ','set cad ','set radio.rxgain ','set radio.fem.rxgain ','set adc.multiplier ','set prv.key ',
 'region','region list ','region get ','region put ','region remove ','region allowf ','region denyf ','region home','region home ',
 'region default','region default ','region def ','region load','region save',
@@ -1628,7 +1628,7 @@ $('bkFile').onchange=async e=>{
     $('bkWifiL').title=wifiOk?'':'WLAN-Passwort nicht im Backup und anderes WLAN';
     $('bkAdmL').hidden=!bkAdm;$('bkAdm').checked=true;
     $('bkOpts').hidden=!bkGw&&!bkAdm;
-    const mask=c=>c.startsWith('set prv.key ')?'set prv.key ••••••••':(c.startsWith('set guest.password ')?'set guest.password ••••':c);
+    const mask=c=>c.startsWith('set prv.key ')?'set prv.key ••••••••':(c.startsWith('set guest.password ')?'set guest.password ••••':(c.startsWith('set ro.password ')?'set ro.password ••••':c));
     const acl=bkCmds.filter(c=>c.startsWith('setperm ')).length;
     $('bkOut').hidden=false;
     $('bkOut').textContent='Backup von '+j.node+' ('+j.created+')'+(j.secrets?' – mit Schlüssel und Passwörtern':'')+'\n\n'+bkCmds.map(mask).join('\n')+

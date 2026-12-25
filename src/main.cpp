@@ -44,7 +44,7 @@
 
 #ifdef DISPLAY_CLASS
   #include "GatewayUITask.h"
-  static GatewayUITask ui_task(board, display);   // statt Upstream-UITask (E20)
+  static GatewayUITask gateway_ui(board, display);   // statt Upstream-UITask (E20)
 #endif
 
 StdRNG fast_rng;
@@ -153,7 +153,7 @@ void setup() {
   the_mesh.begin(fs);
 
 #ifdef DISPLAY_CLASS
-  ui_task.begin(the_mesh.getNodePrefs(), FIRMWARE_BUILD_DATE, FIRMWARE_VERSION);
+  gateway_ui.begin(the_mesh.getNodePrefs(), FIRMWARE_BUILD_DATE, FIRMWARE_VERSION);
 #endif
 
   // --- Gateway-Erweiterungen ---
@@ -235,7 +235,7 @@ void loop() {
   the_mesh.loop();
   sensors.loop();
 #ifdef DISPLAY_CLASS
-  ui_task.loop();
+  gateway_ui.loop();
 #endif
   rtc_clock.tick();
 

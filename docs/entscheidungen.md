@@ -1056,3 +1056,23 @@ Erste Auswertung mit E49 (Abzüge per `/api/coredump/download`, aufgelöst mit d
    (`ssl_parse_server_key_exchange`). Wahrscheinlich Stack zu knapp (16 KB). Fix: 24 KB; nach jedem Upload steht
    der minimal freie Stack in der Log-Zeile „Bekannte Repeater auf Karte … (Stack frei min. N B)“. Falls der
    Absturz wiederkehrt, als Nächstes den Speicherort der mbedTLS-Puffer (internes RAM/PSRAM) prüfen.
+
+## E51 – MeshCore auf repeater-v1.19.0, Teststand 0.14.0 (2026-12-25, User: „ja, Testzweig mit MeshCore 1.19.0 anlegen und bauen“)
+
+- Branch `feature/meshcore-1.19`, Basis `main` (Code = v0.12.0) plus E49 und E50. **Ohne** die Akku-Änderungen aus E48.
+  Version 0.14.0, weil 0.13.0 als Tag vergeben ist und 0.13.1 auf .79.5 schon als Teststand lief.
+- Submodul `external/MeshCore` von `repeater-v1.18.0` auf `repeater-v1.19.0` (301 Upstream-Commits), RadioLib dadurch
+  7.7.1 (Commit 6d89348) → 7.8.1.
+- **`ui_task` heißt bei uns jetzt `gateway_ui`:** `target.h`/`target.cpp` der V4-Varianten legen seit 1.19 selbst ein
+  `UITask ui_task` an. Es wird mitgebaut, aber nie gestartet; die Anzeige bleibt unsere (E20).
+- **`ro.password`** (neues Nur-Lese-Passwort) gilt in `CliBridge` als geheim und wird in Log und Konsole verdeckt.
+- Verhalten, das sich durch 1.19 ändert: Admin-, Gast- und Nur-Lese-Passwort müssen verschieden sein (Antwort `Error, …`,
+  erkennt die Weboberfläche schon als Fehler). Anmeldungen mit Gast-/Nur-Lese-Passwort stehen nur noch im RAM, nicht in
+  der gespeicherten Zugriffsliste. Pakete ohne CRC werden verworfen. Ist Fluten für „*“ gesperrt, gilt das jetzt auch für
+  Pakete mit Transport-Code 0. Der Repeater liest alle 60 s Akku und Sensoren (für Telemetrie-Abos).
+- **Offen:** Empfang auf .79.5 (Taubheit, hw-testplan §16) ist damit nicht nachweislich behoben. Vor jeder weiteren
+  Verwendung 15-min-Kurztest auf .79.5.
+
+**Verifikation (2026-12-25):** Build V4 + R8 grün (Flash je 24,4 %, 0 Warnungen in `src/`), Host-Tests grün, UI-Test
+271 bestanden, 3 Fehler. Diese drei brauchen einen echten Sensormeter unter der Beispieladresse 10.10.0.148 und
+scheitern auch mit dem unveränderten Stand von `main`. Nicht geflasht.

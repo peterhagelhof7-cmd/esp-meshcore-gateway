@@ -4,7 +4,7 @@ Stand: 2026-10-14 · Status: **M0–M8 implementiert (0.7.0), Hardware-Test auss
 
 ## Entscheidungen (2026-10-13, vom User bestätigt)
 - **Rolle:** Repeater als Basis + protokollkonformes Kanal-Senden (Details: `entscheidungen.md` E1)
-- **Einbindung:** MeshCore als **Git-Submodul**, gepinnt auf Release-Tag (Start: `repeater-v1.17.1`, seit 2026-10-15 `repeater-v1.18.0`, E37)
+- **Einbindung:** MeshCore als **Git-Submodul**, gepinnt auf Release-Tag (Start: `repeater-v1.17.1`, seit 2026-10-15 `repeater-v1.18.0`, E37; Testzweig `repeater-v1.19.0`, E51)
 - **Repo:** vorerst **nur lokal** (`C:\Users\Admin\esp-meshcore-gateway`), kein Remote
 - **Platine:** unbekannt (V4 vs. V4-R8) → beim ersten Anschließen per `esptool flash_id`/Chip-Info
   auslesen (PSRAM 2 MB = V4, 8 MB = V4-R8); bis dahin wird für `heltec_v4` geplant

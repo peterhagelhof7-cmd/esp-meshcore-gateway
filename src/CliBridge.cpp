@@ -193,6 +193,7 @@ bool cli_bridge::process() {
 
 static const char* const SECRET_PREFIXES[] = {
   "password ", "set prv.key", "get prv.key", "set guest.password", "get guest.password",
+  "set ro.password", "get ro.password",
   "set bridge.secret", "get bridge.secret",
 };
 

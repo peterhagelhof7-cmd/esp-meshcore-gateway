@@ -47,6 +47,7 @@ def push(name, t, x):
 
 # Ereignis-Log wie EventLog.cpp + Mirrors aus main.cpp (E27)
 EV_SECRET = ('password ', 'set prv.key', 'get prv.key', 'set guest.password', 'get guest.password',
+             'set ro.password', 'get ro.password',
              'set bridge.secret', 'get bridge.secret')
 evlog = {'text': '', 'hide': False}
 
