@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.12.0, MeshCore 1.18.0 (0.14.0 mit MeshCore 1.19.0 in Test, 0.13.0 zurückgezogen, siehe §7).
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.14.0, MeshCore 1.19.0 (0.13.0 zurückgezogen, siehe §7).
 
 **Inhalt**
 
@@ -358,13 +358,13 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
   „Hochladen & installieren“. Alle Einstellungen bleiben. Aktuelle Dateien:
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
     (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
-    installiert hat, spielt 0.12.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
+    installiert hat, spielt 0.14.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
   - **ungetestet 0.15.0**, nur für den V3 (Lite, ohne Karten-Eintrag; lief noch auf keinem echten Gerät):
     [V3 Lite](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.15.0/v3/firmware.bin)
-  - **in Test 0.14.0** (MeshCore 1.19.0, zwei Abstürze behoben; V4-R8 nicht auf Hardware getestet):
+  - **bewährt 0.14.0** (MeshCore 1.19.0, zwei Abstürze behoben; V4-R8 nicht auf Hardware getestet):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.14.0/r8/firmware.bin)
-  - bewährt 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
+  - ältere bewährte Version 0.12.0 (MeshCore 1.18.0, Eintrag in die öffentliche Karte):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.12.0/r8/firmware.bin)
   - ältere bewährte Version 0.11.0 (MeshCore 1.18.0, Akku-Anzeige):

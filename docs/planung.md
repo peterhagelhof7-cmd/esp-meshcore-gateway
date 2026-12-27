@@ -155,7 +155,7 @@ Flashen auf Hardware nur nach Ansage.
   die `firmware.elf` von 0.13.0 aus dem Tag neu bauen. Ab jetzt zu jedem Release die `firmware.elf` aufbewahren.
   Ausgewertet 2026-12-05 → E50: Ping-Check-Absturz (NetCheck, Zeiger auf freigegebenen Speicher) und
   Karten-Upload-Absturz (TLS, Stack 16 → 24 KB) behoben. In 0.14.0 enthalten (E51), Kurztest auf .79.5 am
-  2026-12-25 bestanden (0.12.1 war dort taub). 0.14.0 ist seit 2026-12-25 als Test-Version veröffentlicht.
+  2026-12-25 bestanden (0.12.1 war dort taub). 0.14.0 ist seit 2026-12-27 als bewährt freigegeben (User).
 - **0.13.0 verworfen (2026-12-04) – .79.5 wird je nach Lage des Codes im Flash taub, Ursache ungeklärt**
   (Befund, Bisect- und Takt-Tabelle: hw-testplan §16). Nicht die Akku-Logik: nie ausgeführter Füllcode reicht;
   80/160 MHz helfen nicht zuverlässig; TCXO und FEM-Pins in Ordnung. **Pflicht vor jedem Release:** 15-min-Kurztest

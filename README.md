@@ -4,8 +4,8 @@ MeshCore-Repeater mit WLAN: Weboberfläche für alle MeshCore-Einstellungen, Web
 offizielle CLI, Kanäle senden und empfangen, Grenzwert-Meldungen von Sensormetern und Ping-Zielen
 in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 
-Aktuelle bewährte Version: **0.12.0** (auf Basis von MeshCore **repeater-v1.18.0**),
-für Heltec WiFi LoRa 32 V4 und V4-R8. **In Test:** 0.14.0 auf Basis von MeshCore **repeater-v1.19.0**.
+Aktuelle bewährte Version: **0.14.0** (auf Basis von MeshCore **repeater-v1.19.0**),
+für Heltec WiFi LoRa 32 V4 und V4-R8.
 **Ungetestet:** 0.15.0 nur für den Heltec WiFi LoRa 32 **V3** (Lite-Variante, siehe unten).
 Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
 
@@ -56,7 +56,7 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
   auf dem Gerät erzeugt wird – z. B. zum Weiterleiten eines Kanals nach Telegram. Optional Senden in einen
   freigegebenen Kanal (max. 10 pro Stunde), etwa für Unwetter- und Katastrophenwarnungen (DWD, NINA/KATWARN).
 
-## Neu in 0.14.0 (in Test)
+## Neu in 0.14.0
 
 - **MeshCore 1.19.0** (vorher 1.18.0) mit RadioLib 7.8.1. Darin unter anderem: Fehler behoben, durch den lange
   Konsolenantworten Speicher überschreiben konnten; neue Anmeldungen verdrängen keinen Admin mehr aus der vollen
@@ -65,9 +65,9 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
 - **Absturz-Auswertung:** Nach einem Absturz stehen Stelle und Aufrufkette als `CRASH` im Ereignis-Log.
 - **Geändert:** Admin-, Gast- und Nur-Lese-Passwort müssen verschieden sein. Anmeldungen mit Gast- oder
   Nur-Lese-Passwort gelten nur noch bis zum nächsten Neustart des Gateways.
-- **Teststand:** Auf einem Heltec V4.3 lief ein erster Empfangstest über 15 Minuten ohne Neustart und mit unveränderten
-  Einstellungen. Der Vergleich der Empfangsmenge mit 0.12.0 über einen längeren Zeitraum steht noch aus.
-  Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**. Für den Dauerbetrieb bitte 0.12.0 verwenden.
+- **Teststand:** Auf einem Heltec V4.3 lief 0.14.0 über 44 Stunden (25.–27.12.) ohne Neustart und ohne Absturz. In dieser
+  Zeit kamen dort weniger Pakete an als zuvor mit 0.12.0 (10 statt 25 je 15 Minuten); ob das am Feiertagsverkehr oder an der
+  Firmware liegt, ist nicht geklärt. Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**.
 
 ## Neu in 0.15.0 (nur Heltec V3, ungetestet)
 
@@ -77,13 +77,13 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
   Dauerbetrieb reicht, ist offen. Nur zum Ausprobieren; Rückmeldungen gern als GitHub-Issue.
 - **Sendeleistung:** voreingestellt 22 dBm (ca. 160 mW, der V3 hat keinen Zusatzverstärker). Antenne vor dem Einschalten
   anschrauben und die erlaubte Leistung prüfen.
-- **Für V4 und V4-R8 gibt es keine 0.15.0** und keine Lite-Variante; dort bleibt es bei 0.12.0 (bewährt) und 0.14.0 (in Test).
+- **Für V4 und V4-R8 gibt es keine 0.15.0** und keine Lite-Variante; dort ist 0.14.0 die aktuelle Version.
 
 ## 0.13.0 zurückgezogen (2026-12-04)
 
 0.13.0 (Einstellung „Akku verbaut“, Akku-Anzeige ohne Flattern) konnte **nicht erfolgreich getestet** werden und ist
-aus dem Web-Flasher und den Release-Dateien genommen. **Bitte 0.12.0 verwenden**; wer 0.13.0 installiert hat, spielt
-0.12.0 per System → Firmware-Update ein (Einstellungen bleiben erhalten).
+aus dem Web-Flasher und den Release-Dateien genommen. **Bitte 0.14.0 verwenden**; wer 0.13.0 installiert hat, spielt
+0.14.0 per System → Firmware-Update ein (Einstellungen bleiben erhalten).
 
 Grund: Auf einem der beiden Testgeräte (Heltec V4.3 mit Akku, Empfang nahe der Grenze, SNR −10 … −12 dB) war das
 Gateway unter 0.13.0 bei jedem Start praktisch taub – 0 empfangene Pakete und 0 Empfangsfehler über Stunden,

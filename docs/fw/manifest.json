@@ -45,7 +45,7 @@
                      {
                          "version":  "0.14.0",
                          "built":  "2026-12-25",
-                         "status":  "test",
+                         "status":  "stable",
                          "meshcore":  "1.19.0",
                          "variants":  {
                                           "v4":  {

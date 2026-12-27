@@ -250,5 +250,8 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   einzelne Viertelstunde sagt dazu nichts Sicheres → nach 24 h erneut vergleichen.
 - Speicherabzug von .79.5 (Panic 2026-12-09 unter 0.12.0): Task `ping`, Adresse 0x234 = gleiches Bild wie der in E50
   behobene Fehler. Karten-Upload lief einmal ohne Absturz, Stack frei min. 21240 B.
-- [ ] 24 h Dauerlauf: Empfang je 15 min, Neustarts, `CRASH`-Zeilen
+- [x] Dauerlauf auf .79.5 (2026-12-27, 44,1 h): 0 Neustarts, kein neuer Absturz, Heap min. 79 KB, ein WLAN-Aussetzer von 1 s.
+  Empfang je 15 min: recv 10,4 / err 12,6 gegenüber 25,2 / 17,6 unter 0.12.0 (391 h), Rauschpegel −96 statt −100 dBm
+  (Einzelwerte). Ursache offen (Feiertagsverkehr oder Firmware), Gegenprobe mit 0.12.0 nicht gemacht.
+  **Freigabe als bewährt durch den User am 2026-12-27.**
 - [ ] V4-R8: nur gebaut, nicht auf Hardware getestet
