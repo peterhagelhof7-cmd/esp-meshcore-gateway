@@ -104,5 +104,13 @@ if ($LASTEXITCODE -ne 0) { throw 'Compile battery_test fehlgeschlagen' }
 Write-Host '== Akku-Erkennung'
 Invoke-Test $exe @()
 
+# 8) Paketpfade + Repeater-Verzeichnis (E53)
+$exe = Join-Path $out 'path_book_test.exe'
+& g++ -std=gnu++11 -O2 -static -Wall -Wextra -I (Join-Path $root 'src') `
+    (Join-Path $root 'test/host/path_book_test.cpp') (Join-Path $root 'src/PathBook.cpp') -o $exe
+if ($LASTEXITCODE -ne 0) { throw 'Compile path_book_test fehlgeschlagen' }
+Write-Host '== Paketpfade'
+Invoke-Test $exe @()
+
 if ($failed) { Write-Host "$failed Testlauf/-laeufe mit Fehlern" -ForegroundColor Red; exit 1 }
 Write-Host 'Alle Host-Tests OK' -ForegroundColor Green

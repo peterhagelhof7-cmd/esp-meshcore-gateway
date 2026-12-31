@@ -16,6 +16,7 @@
 #include "GatewayConfig.h"
 #include "GatewayStatus.h"
 #include "LogBuffer.h"
+#include "PathLog.h"
 #include "MeshActions.h"
 #include "NetCheck.h"
 #include "NetworkManager.h"
@@ -717,6 +718,76 @@ static void sendLog(AsyncWebServerRequest* req, LogBuffer& log) {
   req->send(200, "application/json", j);
 }
 
+#ifndef GATEWAY_LITE
+// ---------- E53: Pfad einer Kanalnachricht ----------
+// GET /api/path?s=<Sequenz aus /api/messages>. "nodes" nennt je Kennung alle
+// gehörten Repeater, die passen; mehr als einer = mehrdeutig. Entscheiden und
+// Zeichnen macht die Weboberfläche.
+static void handlePath(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  uint32_t seq = req->hasParam("s") ? strtoul(req->getParam("s")->value().c_str(), nullptr, 10) : 0;
+  path_book::Entry e;
+  if (!path_log::get(seq, e)) {
+    req->send(404, "application/json", "{\"error\":\"Zu dieser Nachricht ist kein Pfad gespeichert\"}");
+    return;
+  }
+  MeshSnapshot s = gateway_status::get();
+  String j;
+  j.reserve(4096);
+  j += "{\"seq\":" + String(e.seq) + ",\"own\":" + (e.own ? "true" : "false") + ",\"total\":" + String(e.total) +
+       ",\"self\":{\"name\":\"" + jsonEscape(s.nodeName) + "\",\"lat\":" + String(s.lat, 6) + ",\"lon\":" + String(s.lon, 6) +
+       "},\"rx\":[";
+  String nodes, seen = "|";
+  for (int i = 0; i < e.n; i++) {
+    const path_book::Rx& r = e.rx[i];
+    const int size = path_book::hopSize(r.pathLen), hops = path_book::hopCount(r.pathLen);
+    if (i) j += ',';
+    j += "{\"dt\":" + String(r.dtMs) + ",\"snr\":" + String(r.snr4 / 4.0f, 2) + ",\"rssi\":" + String(r.rssi) + ",\"hops\":[";
+    for (int h = 0; h < hops; h++) {
+      const uint8_t* id = &r.path[h * size];
+      char hex[9];
+      for (int b = 0; b < size; b++) snprintf(hex + 2 * b, 3, "%02x", id[b]);
+      if (h) j += ',';
+      j += String("\"") + hex + "\"";
+      if (seen.indexOf(String("|") + hex + "|") >= 0) continue;
+      seen += String(hex) + "|";
+      path_book::Node m[4];
+      int n = path_log::match(id, size, m, 4);
+      if (nodes.length()) nodes += ',';
+      nodes += String("\"") + hex + "\":{\"n\":" + String(n) + ",\"m\":[";
+      for (int k = 0; k < n && k < 4; k++) {
+        if (k) nodes += ',';
+        nodes += "{\"name\":\"" + jsonEscape(m[k].name) + "\",\"heard\":" + String(m[k].heard);
+        if (m[k].hasLoc) nodes += ",\"lat\":" + String(m[k].lat / 1e6, 6) + ",\"lon\":" + String(m[k].lon / 1e6, 6);
+        nodes += '}';
+      }
+      nodes += "]}";
+    }
+    j += "]}";
+  }
+  j += "],\"nodes\":{" + nodes + "}}";
+  req->send(200, "application/json", j);
+}
+
+// Verzeichnis der Repeater als Text sichern (GET) und übernehmen (POST, Feld "nodes")
+static void handleNodesGet(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  AsyncResponseStream* r = req->beginResponseStream("text/plain; charset=utf-8");
+  path_log::exportNodes(*r);
+  req->send(r);
+}
+
+static void handleNodesPost(AsyncWebServerRequest* req) {
+  if (!checkAuth(req)) return;
+  int added, kept, bad;
+  if (!path_log::importNodes(formParam(req, "nodes"), added, kept, bad)) {
+    req->send(503, "application/json", "{\"error\":\"kein PSRAM\"}");
+    return;
+  }
+  req->send(200, "application/json", "{\"ok\":true,\"added\":" + String(added) + ",\"kept\":" + String(kept) + ",\"bad\":" + String(bad) + "}");
+}
+#endif
+
 // ---------- M4: Kanäle ----------
 
 static void handleChannelsGet(AsyncWebServerRequest* req) {
@@ -1151,6 +1222,11 @@ void web_ui::begin() {
   server.on(AsyncURIMatcher::exact("/api/channels"), HTTP_POST, handleChannelsPost);
   server.on(AsyncURIMatcher::exact("/api/channels/send"), HTTP_POST, handleChannelSend);
   server.on(AsyncURIMatcher::exact("/api/messages"), HTTP_GET, [](AsyncWebServerRequest* req) { sendLog(req, channel_log); });
+#ifndef GATEWAY_LITE
+  server.on(AsyncURIMatcher::exact("/api/path"), HTTP_GET, handlePath);
+  server.on(AsyncURIMatcher::exact("/api/path/nodes"), HTTP_GET, handleNodesGet);
+  server.on(AsyncURIMatcher::exact("/api/path/nodes"), HTTP_POST, handleNodesPost);
+#endif
   server.on(AsyncURIMatcher::exact("/api/console"), HTTP_GET, [](AsyncWebServerRequest* req) { sendLog(req, console_log); });
   server.on(AsyncURIMatcher::exact("/api/v1/channels"), HTTP_GET, handleApiChannels);
   server.on(AsyncURIMatcher::exact("/api/v1/messages"), HTTP_GET, handleApiMessages);

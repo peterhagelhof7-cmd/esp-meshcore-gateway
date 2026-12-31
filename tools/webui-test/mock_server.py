@@ -49,6 +49,7 @@ def push(name, t, x):
         if len(logs[name]) > CAP[name]:
             logs[name].pop(0)
         evmirror(name, t, x)
+        if name == 'messages' and t in 'MS': fake_path(seq[name] - 1, t == 'S', seq[name])
 
 
 # Ereignis-Log wie EventLog.cpp + Mirrors aus main.cpp (E27)
@@ -246,7 +247,26 @@ import base64, hashlib
 PUBLIC_KEY = bytes.fromhex('8b3387e9c5cdea6ac9e5edbaa115cd72')
 logs['messages'] = []
 seq['messages'] = 1
-CAP['messages'] = 200
+CAP['messages'] = 500
+
+# Paketpfade (E53): vier Fälle im Wechsel; Kennungen 3 Byte, einmal 1 Byte (mehrdeutig)
+PATHS = {}
+PATH_NODES = {
+    'a1b2c3': {'n': 1, 'm': [{'name': 'Solar-Hof', 'heard': 1, 'lat': 52.512, 'lon': 13.38}]},
+    'c1d2e3': {'n': 1, 'm': [{'name': 'Kirchturm', 'heard': 1, 'lat': 52.56, 'lon': 13.22}]},
+    'd4c3b2': {'n': 1, 'm': [{'name': 'Ohne Ort', 'heard': 1}]},
+    'e5e5e5': {'n': 0, 'm': []},
+    'a1': {'n': 2, 'm': [{'name': 'Solar-Hof', 'heard': 1, 'lat': 52.512, 'lon': 13.38}, {'name': 'Zweiter', 'heard': 1}]}}
+
+
+def fake_path(seq, own, i):
+    def rx(dt, snr, rssi, *hops): return {'dt': dt, 'snr': snr, 'rssi': rssi, 'hops': list(hops)}
+    ways = [[rx(0, 6.5, -90, 'c1d2e3', 'a1b2c3'), rx(420, -3.25, -112, 'c1d2e3', 'd4c3b2', 'a1b2c3')],
+            [rx(0, 6.5, -90, 'c1d2e3', 'e5e5e5')], [rx(0, 6.5, -90, 'a1', 'c1')], [rx(0, 6.5, -90)]][i % 4]
+    if own: ways = [rx(730, 9.0, -80, 'a1b2c3')]
+    used = {h for w in ways for h in w['hops']}
+    PATHS[seq] = {'seq': seq, 'own': own, 'total': len(ways) + (5 if len(ways) > 1 else 0),
+                  'rx': ways, 'nodes': {h: PATH_NODES.get(h, {'n': 0, 'm': []}) for h in used}}
 
 
 class FakeChannels:
@@ -1000,6 +1020,10 @@ class H(BaseHTTPRequestHandler):
               'wifi': {'mode': 'station', 'ssid': gwcfg['ssid'], 'ip': '192.168.1.50', 'rssi': -55, 'mac': 'AA:BB:CC:DD:EE:FF', 'hostname': eff_host(), 'hostname_auto': not gwcfg['hostname'],
                        'static': False, 'mask': '255.255.255.0', 'gw': '192.168.1.1', 'dns': '192.168.1.1',
                        'cfg': {k: gwcfg[k] for k in ('ip', 'mask', 'gw', 'dns1', 'dns2', 'pending')}, 'ip_note': ''}})
+        if u.path == '/api/path' and not LITE:
+            e = PATHS.get(int(q.get('s', ['0'])[0]))
+            if not e: return self.send_json({'error': 'Zu dieser Nachricht ist kein Pfad gespeichert'}, 404)
+            return self.send_json(dict(e, self={'name': cli.p['name'], 'lat': 52.5, 'lon': 13.5}))
         if u.path == '/api/wifi/checkip':
             with lock:
                 return self.send_json(dict(ipcheck))

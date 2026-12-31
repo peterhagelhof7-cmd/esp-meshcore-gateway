@@ -1,6 +1,7 @@
 #include "GatewayMesh.h"
 
 #include "LogBuffer.h"
+#include "PathLog.h"
 #include "ChannelStore.h"
 #include "SmPoller.h"
 #include "ZbxForwarder.h"
@@ -57,6 +58,16 @@ void GatewayMesh::logRx(mesh::Packet* pkt, int len, float score) {
              _radio->getLastSNR(), (int)_radio->getLastRSSI(), (int)(score * 1000));
   }
   packet_log.push('R', getRTCClock()->getCurrentTime(), buf);
+
+#ifndef GATEWAY_LITE
+  // E53: Hier kommen auch Wiederholungen an, die MeshCore danach verwirft; jede
+  // ist ein weiterer Weg derselben Nachricht. Nur Kanaltext, kurz halten.
+  if (pkt->getPayloadType() == PAYLOAD_TYPE_GRP_TXT && pkt->isRouteFlood()) {
+    uint8_t hash[MAX_HASH_SIZE];
+    pkt->calculatePacketHash(hash);
+    path_log::heard(hash, pkt->path_len, pkt->path, _radio->getLastSNR(), (int)_radio->getLastRSSI());
+  }
+#endif
 }
 
 void GatewayMesh::logTx(mesh::Packet* pkt, int len) {
@@ -127,7 +138,14 @@ void GatewayMesh::onGroupDataRecv(mesh::Packet* packet, uint8_t type, const mesh
   char line[LogBuffer::LINE_LEN];
   snprintf(line, sizeof(line), "%d\t%s\t%.1f\t%u\t%s", idx, c.name, packet->getSNR(),
            (unsigned)packet->getPathHashCount(), text);
-  channel_log.push('M', timestamp, line);
+  uint32_t seq = channel_log.push('M', timestamp, line);
+#ifndef GATEWAY_LITE
+  uint8_t hash[MAX_HASH_SIZE];
+  packet->calculatePacketHash(hash);
+  path_log::link(seq, hash, false);
+#else
+  (void)seq;
+#endif
   sm_poller::onChannelText(c.name, text);   // Antwort "ACK [Nr]" auf Alarme (E39)
   zbx_fwd::onChannelText(idx, c.name, text, packet->getSNR(), (uint8_t)packet->getPathHashCount());   // E41
 }
@@ -178,6 +196,8 @@ bool GatewayMesh::sendChannelText(int channelIdx, const char* text, char* err, s
     memcpy(scope.key, h, sizeof(scope.key));
   }
   uint8_t path_hash_size = getNodePrefs()->path_hash_mode + 1;
+  uint8_t hash[MAX_HASH_SIZE];
+  pkt->calculatePacketHash(hash);   // vor dem Senden: danach gehört pkt der Sendewarteschlange
   sendFloodScoped(scope, pkt, 0, path_hash_size);
 
   char line[LogBuffer::LINE_LEN];
@@ -186,7 +206,12 @@ bool GatewayMesh::sendChannelText(int channelIdx, const char* text, char* err, s
   shown[text_len] = 0;
   for (char* p = shown; *p; p++) if (*p == '\t' || *p == '\n' || *p == '\r') *p = ' ';
   snprintf(line, sizeof(line), "%d\t%s\t\t0\t%s: %s", channelIdx, c.name, getNodeName(), shown);
-  channel_log.push('S', timestamp, line);
+  uint32_t seq = channel_log.push('S', timestamp, line);
+#ifndef GATEWAY_LITE
+  path_log::link(seq, hash, true);
+#else
+  (void)seq; (void)hash;
+#endif
   // Eigene Nachrichten hört der Knoten nicht über Funk. Damit ein Gerät, das
   // selbst die Zabbix-Weiterleitung macht, auch seine eigenen Alarme meldet,
   // bekommt sie die Weiterleitung hier direkt (E41).
@@ -205,6 +230,13 @@ void GatewayMesh::onAdvertRecv(mesh::Packet* packet, const mesh::Identity& id, u
   MyMesh::onAdvertRecv(packet, id, timestamp, app_data, app_data_len);
   AdvertDataParser parser(app_data, app_data_len);
   if (parser.isValid()) {
+#ifndef GATEWAY_LITE
+    // E53: nur was selbst weiterleitet, kann in einem Pfad stehen
+    if (parser.getType() == ADV_TYPE_REPEATER || parser.getType() == ADV_TYPE_ROOM) {
+      path_log::onAdvert(id.pub_key, parser.getType(), parser.getName(), parser.hasLatLon(), parser.getIntLat(),
+                         parser.getIntLon(), getRTCClock()->getCurrentTime());
+    }
+#endif
     remote::onAdvert(id.pub_key, parser.getName(), parser.getType(), packet->getPathHashCount(), packet->getSNR());
 #ifndef GATEWAY_LITE
     // E47: gehörtes Advert als Rohpaket für den Karten-Uploader merken.

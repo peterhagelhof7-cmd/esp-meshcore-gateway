@@ -2,7 +2,7 @@
 
 // Weboberfläche: Status, Konsole (offizielle MeshCore-CLI), Paket-Log, WLAN.
 // Bewusst ohne externe Ressourcen, funktioniert auch im Installer-AP ohne
-// Internet. Daten kommen per Polling (docs/entscheidungen.md E10).
+// Internet. Einzige Ausnahme: Kartenbilder in der Pfadansicht (E53). Daten kommen per Polling (docs/entscheidungen.md E10).
 static const char INDEX_HTML[] = R"HTML(<!doctype html>
 <html lang="de">
 <head>
@@ -41,6 +41,28 @@ button:disabled{opacity:.5;cursor:default}
 .ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
 .term{background:var(--term);color:var(--termfg);border-radius:8px;padding:10px 12px;height:55vh;min-height:260px;overflow:auto;font:13px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .term .c{color:#7fb8ff}.term .s{color:#8b93a5;font-style:italic}.term .R{color:#9fd49f}.term .T{color:#e8c46a}.term .F{color:#ff8a7a}
+.term button.pf{padding:0 6px;margin-left:8px;border-color:transparent;background:transparent;color:#7fb8ff;line-height:1;vertical-align:-2px}
+.lite .pf{display:none}
+.term button.pf:hover,.term button.pf:focus-visible{border-color:#7fb8ff}
+dialog{width:min(900px,96vw);max-height:94vh;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg)}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlgh{display:flex;gap:12px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--line)}
+.dlgh div{flex:1;min-width:0;overflow-wrap:anywhere}
+.dlgb{padding:14px 16px}
+.way{display:block;width:100%;text-align:left;background:transparent;color:var(--fg);border-color:var(--line);margin-bottom:8px}
+.way.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.way small{display:block;color:var(--muted);margin-bottom:4px}
+.hops{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;font-size:13px}
+.hop{border:1px solid var(--line);border-radius:6px;padding:2px 8px;overflow-wrap:anywhere}
+.hop.end{background:var(--bg);font-weight:500}.hop.unk{border-style:dashed;color:var(--muted)}.hop.amb{border-style:dashed;border-color:var(--warn)}
+#pfMap{position:relative;height:46vh;min-height:260px;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:#dfe5e8;touch-action:none;cursor:grab;user-select:none}
+#pfMap img{position:absolute;width:256px;height:256px;max-width:none;pointer-events:none}
+#pfMap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pfMap text{font:600 12px system-ui,sans-serif;fill:#1d2330;stroke:#fff;stroke-width:3px;paint-order:stroke}
+.zoom{position:absolute;top:8px;left:8px;display:flex;flex-direction:column;gap:4px;z-index:1}
+.zoom button{width:34px;height:34px;padding:0;background:#fff;color:#1d2330;border-color:#9aa3b5}
+.osm{position:absolute;right:0;bottom:0;padding:1px 6px;font-size:11px;background:rgba(255,255,255,.85);color:#1d2330;z-index:1}
+.osm a{color:#0b5cad}
 .term .ts{color:#5d6577;margin-right:8px}
 .cli{display:flex;gap:8px;margin-top:10px}
 .cli input{font-family:ui-monospace,Consolas,monospace}
@@ -180,6 +202,17 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padd
 <p class="hint">Zeigt die letzten 300 Pakete seit dem Start. Unabhängig davon schreibt „log start“ wie im Original in die Datei auf dem Knoten.</p>
 </section>
 </div>
+
+<dialog id="pfDlg" aria-labelledby="pfTitle">
+<div class="dlgh"><div><b id="pfTitle">Paketpfad</b><br><span class="hint" id="pfMsgTxt"></span></div><button type="button" class="sec" id="pfClose">Schließen</button></div>
+<div class="dlgb">
+<p class="hint" id="pfInfo" style="margin:0 0 10px"></p>
+<div id="pfWays"></div>
+<div id="pfMapBox"><div id="pfMap"><div class="zoom"><button type="button" id="pfIn" aria-label="Vergrößern">+</button><button type="button" id="pfOut" aria-label="Verkleinern">−</button><button type="button" id="pfFit" aria-label="Alles zeigen" title="Alles zeigen">⤢</button></div>
+<div class="osm">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</div></div></div>
+<p class="hint" id="pfNote"></p>
+</div>
+</dialog>
 
 <div class="view" id="v_channels">
 <section style="margin-bottom:16px">
@@ -556,7 +589,7 @@ async function refresh(){
     set('g_bat',!bt?null:bt.state==='present'?bt.text+' · '+(bt.mv/1000).toFixed(2).replace('.',',')+' V'+(bt.percent!==null?' (ca. '+bt.percent+' %)':'')
       :bt.state==='absent'?bt.text+(bt.reason?' ('+bt.reason+')':''):bt.text+' …');
     set('fw_ver',j.gateway.version+' (MeshCore '+n.firmware+')');set('fw_proj',j.gateway.project);
-    gwLite=!!gw.lite;$('mapSec').hidden=gwLite;
+    gwLite=!!gw.lite;document.body.classList.toggle('lite',gwLite);$('mapSec').hidden=gwLite;
     if(/-V3/.test(gw.project||''))V3HINT.forEach(([k,h])=>{const f=F.find(x=>x.k===k),b=$('fb_'+k);f.h=h;if(b)b.querySelector('small').textContent=h});
     set('fw_part',j.gateway.partition+' · '+j.gateway.image_state);
     $('wifiPill').textContent=(modes[w.mode]||w.mode)+' · '+w.ip;
@@ -576,11 +609,12 @@ function fmtTime(l){
 }
 function makeFeed(url,out,maxLines,accept){
   const f={next:0,busy:false,paused:false};
-  f.add=(cls,text,ts)=>{
+  f.add=(cls,text,ts,extra)=>{
     const atBottom=out.scrollHeight-out.scrollTop-out.clientHeight<30;
     const div=document.createElement('div');div.className=cls;
     if(ts){const s=document.createElement('span');s.className='ts';s.textContent=ts;div.appendChild(s)}
     div.appendChild(document.createTextNode(text));
+    if(extra)div.appendChild(extra);
     out.appendChild(div);
     while(out.childNodes.length>maxLines)out.removeChild(out.firstChild);
     if(atBottom)out.scrollTop=out.scrollHeight;
@@ -593,7 +627,7 @@ function makeFeed(url,out,maxLines,accept){
         if(!r.ok)break;
         const j=await r.json();
         if(j.gap)f.add('s','… ältere Zeilen wurden inzwischen überschrieben');
-        j.lines.forEach(l=>accept(l)&&f.add(l.t,(l.t==='c'?'> ':'')+l.x,fmtTime(l)));
+        j.lines.forEach(l=>accept(l)&&f.add(l.t,(l.t==='c'?'> ':'')+l.x,fmtTime(l),f.extra&&f.extra(l)));
         f.next=j.next;
         if(j.lines.length<60)break;
       }
@@ -931,11 +965,18 @@ function updMsgHint(){
 $('msgCh').onchange=updMsgHint;
 const msgs=makeFeed('/api/messages',$('msgOut'),500,()=>true);
 const msgAdd=msgs.add;
-msgs.add=(cls,text,ts)=>{
+msgs.extra=l=>{
+  if(l.t!=='M'&&l.t!=='S')return null;
+  const b=document.createElement('button');b.type='button';b.className='pf';b.title='Paketpfad anzeigen';b.setAttribute('aria-label','Paketpfad anzeigen');
+  const s=svgEl('svg',{width:18,height:14,viewBox:'0 0 18 14',fill:'none',stroke:'currentColor','stroke-width':1.6});
+  s.append(svgEl('path',{d:'M4.5 10.5 8 4.5M10.5 4.5 13.5 9'}),svgEl('circle',{cx:3,cy:11.5,r:2}),svgEl('circle',{cx:9.2,cy:2.8,r:2}),svgEl('circle',{cx:14.7,cy:10.8,r:2}));
+  b.appendChild(s);const p=l.x.split('\t');b.onclick=()=>pfOpen(l.s,p[1]+'  '+p.slice(4).join(' '));return b;
+};
+msgs.add=(cls,text,ts,btn)=>{
   if(cls!=='M'&&cls!=='S')return msgAdd(cls,text,ts);
   const p=text.split('\t');   // idx, Kanal, SNR, Hops, Text
   const extra=cls==='M'?'  ('+p[3]+' Hops, SNR '+p[2]+' dB)':'  (gesendet)';
-  return msgAdd(cls==='M'?'R':'T',p[1]+'  '+p.slice(4).join(' ')+extra,ts);
+  return msgAdd(cls==='M'?'R':'T',p[1]+'  '+p.slice(4).join(' ')+extra,ts,btn);
 };
 $('msgForm').onsubmit=async e=>{
   e.preventDefault();
@@ -944,6 +985,126 @@ $('msgForm').onsubmit=async e=>{
     for(const d of [300,900,2000])setTimeout(msgs.poll,d)}
   catch(err){msgs.add('F','Senden fehlgeschlagen: '+err.message)}
 };
+
+/* ---------- Paketpfad (E53) ---------- */
+// Kleine eigene OSM-Karte statt Leaflet: Kacheln als <img>, Linien als SVG.
+// Die Kacheln lädt der Browser direkt von OpenStreetMap, nur bei offenem Dialog.
+const TILE=256,ZMAX=17;
+const pfMap={z:6,cx:.5,cy:.5,pts:[],lines:[],tiles:{},failed:false};
+const mercX=lon=>(lon+180)/360;
+const mercY=lat=>{const s=Math.sin(Math.max(-85,Math.min(85,lat))*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
+function svgEl(n,a){const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const k in a)e.setAttribute(k,a[k]);return e}
+function pfDraw(){
+  const box=$('pfMap'),w=box.clientWidth,h=box.clientHeight;if(!w)return;
+  const m=pfMap,n=2**m.z,sc=TILE*n,ox=m.cx*sc-w/2,oy=m.cy*sc-h/2,keep={};
+  for(let y=Math.max(0,Math.floor(oy/TILE));y<=Math.min(n-1,Math.floor((oy+h)/TILE));y++)
+    for(let x=Math.floor(ox/TILE);x<=Math.floor((ox+w)/TILE);x++){
+      const k=m.z+'/'+x+'/'+y;let i=m.tiles[k];
+      if(!i){i=new Image();i.alt='';i.draggable=false;
+        i.onerror=()=>{i.style.visibility='hidden';if(!m.failed){m.failed=true;pfNote()}};
+        i.src='https://tile.openstreetmap.org/'+m.z+'/'+((x%n+n)%n)+'/'+y+'.png';box.insertBefore(i,box.firstChild)}
+      i.style.left=Math.round(x*TILE-ox)+'px';i.style.top=Math.round(y*TILE-oy)+'px';keep[k]=i;
+    }
+  for(const k in m.tiles)if(!keep[k])m.tiles[k].remove();
+  m.tiles=keep;
+  let s=box.querySelector('svg');if(s)s.remove();
+  s=svgEl('svg',{});
+  const px=p=>[p.x*sc-ox,p.y*sc-oy];
+  m.lines.forEach(l=>{const a=px(l.a),b=px(l.b),c={x1:a[0],y1:a[1],x2:b[0],y2:b[1],'stroke-linecap':'round'};
+    if(l.on)s.appendChild(svgEl('line',Object.assign({stroke:'#fff','stroke-width':7},c)));
+    s.appendChild(svgEl('line',Object.assign({stroke:l.on?'#0b6bcb':'#59606e','stroke-width':l.on?4:2,'stroke-dasharray':l.gap?'3 9':'none',class:l.on?'on':'off'},c)))});
+  m.pts.forEach(p=>{const a=px(p);
+    s.appendChild(svgEl('circle',{cx:a[0],cy:a[1],r:p.on||p.self?8:5,fill:p.self?'#c0392b':(p.on?'#0b6bcb':'#59606e'),stroke:'#fff','stroke-width':2}));
+    const t=svgEl('text',{x:a[0]+12,y:a[1]+4});t.textContent=(p.no?p.no+'. ':'')+p.name;s.appendChild(t)});
+  box.appendChild(s);
+}
+function pfFit(){
+  const m=pfMap,b=$('pfMap'),xs=m.pts.map(p=>p.x),ys=m.pts.map(p=>p.y);if(!xs.length)return;
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  m.cx=(x0+x1)/2;m.cy=(y0+y1)/2;
+  for(m.z=14;m.z>2;m.z--){const s=TILE*2**m.z;if((x1-x0)*s<=b.clientWidth-160&&(y1-y0)*s<=b.clientHeight-70)break}
+  pfDraw();
+}
+function pfZoom(d,ex,ey){
+  const m=pfMap,z=Math.max(2,Math.min(ZMAX,m.z+d));if(z===m.z)return;
+  const b=$('pfMap'),dx=(ex===undefined?0:ex-b.clientWidth/2),dy=(ey===undefined?0:ey-b.clientHeight/2),s0=TILE*2**m.z,s1=TILE*2**z;
+  m.cx+=dx/s0-dx/s1;m.cy+=dy/s0-dy/s1;m.z=z;pfDraw();
+}
+$('pfIn').onclick=()=>pfZoom(1);$('pfOut').onclick=()=>pfZoom(-1);$('pfFit').onclick=pfFit;
+{let drag=null,lastWheel=0;const b=$('pfMap');
+  b.onpointerdown=e=>{if(e.target.closest('button,a'))return;drag=[e.clientX,e.clientY];b.setPointerCapture(e.pointerId)};
+  b.onpointermove=e=>{if(!drag)return;const s=TILE*2**pfMap.z;pfMap.cx-=(e.clientX-drag[0])/s;pfMap.cy=Math.max(0,Math.min(1,pfMap.cy-(e.clientY-drag[1])/s));drag=[e.clientX,e.clientY];pfDraw()};
+  b.onpointerup=b.onpointercancel=()=>drag=null;
+  b.addEventListener('wheel',e=>{e.preventDefault();if(Date.now()-lastWheel<120)return;lastWheel=Date.now();const r=b.getBoundingClientRect();pfZoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  window.addEventListener('resize',()=>$('pfDlg').open&&pfDraw())}
+
+let pf=null,pfSel=0;
+// Kennung -> Repeater. Nur ein einziger Treffer zählt; mehrere = mehrdeutig, nie raten.
+function pfHop(id){
+  const e=pf.nodes[id]||{n:0,m:[]};
+  if(e.n===1){const m=e.m[0],o={id,cls:'',name:m.name||id.toUpperCase(),sure:id.length>2};
+    if(m.lat!==undefined&&(m.lat||m.lon)){o.lat=m.lat;o.lon=m.lon}
+    o.tip='Kennung '+id.toUpperCase()+(o.lat===undefined?', keine Position bekannt':'')+(m.heard?'':', aus importierter Liste')+(o.sure?'':'. Nur 1 Byte: auch ein nicht gehörter Repeater könnte passen');return o}
+  if(e.n>1)return{id,cls:'amb',name:id.toUpperCase()+' ('+e.n+' möglich)',tip:'Passt zu: '+e.m.map(x=>x.name).join(', ')+(e.n>e.m.length?' …':'')};
+  return{id,cls:'unk',name:id.toUpperCase(),tip:'Von diesem Repeater wurde noch kein Advert gehört'};
+}
+const pfSelfPos=()=>pf.self.lat||pf.self.lon;
+// Stationen in Laufrichtung; das Gateway steht am Ende, bei eigenen Nachrichten am Anfang.
+function pfChain(r){
+  const me={name:pf.self.name,self:true,cls:'end'};if(pfSelfPos()){me.lat=pf.self.lat;me.lon=pf.self.lon}
+  const h=r.hops.map(pfHop);return pf.own?[me,...h]:[...h,me];
+}
+function pfNote(){
+  const c=pf.rx.length?pfChain(pf.rx[pfSel]):[],miss=c.filter(x=>x.lat===undefined&&!x.self).length,out=[];
+  if(!pfSelfPos())out.push('Für das Gateway ist keine Position eingestellt (Einstellungen), es fehlt auf der Karte.');
+  if(miss)out.push(miss+' Repeater dieses Wegs ohne bekannte Position: Die Linie überspringt sie gestrichelt.');
+  if(!pf.own)out.push('Der Absender steht nicht im Paket, die Karte beginnt beim ersten Repeater.');
+  if(pfMap.failed&&!$('pfMapBox').hidden)out.push('Kartenbilder von OpenStreetMap nicht erreichbar (Internet nötig).');
+  $('pfNote').textContent=out.join(' ');
+}
+function pfShow(){
+  const w=$('pfWays');w.innerHTML='';
+  pf.rx.forEach((r,i)=>{
+    const b=document.createElement('button');b.type='button';b.className='way'+(i===pfSel?' on':'');b.setAttribute('aria-pressed',i===pfSel);
+    const s=document.createElement('small');
+    s.textContent=(pf.own?'Echo':'Weg')+' '+(i+1)+' · '+(pf.own?'nach '+r.dt+' ms':(i?'+'+r.dt+' ms':'zuerst angekommen'))+' · '+r.hops.length+(r.hops.length===1?' Hop':' Hops')+' · SNR '+r.snr+' dB, RSSI '+r.rssi+' dBm';
+    const d=document.createElement('span');d.className='hops';
+    const c=pfChain(r);if(!pf.own)c.unshift({name:'Absender',cls:'end'});
+    c.forEach((x,k)=>{if(k)d.appendChild(document.createTextNode('→'));
+      const e=document.createElement('span');e.className='hop '+x.cls;e.textContent=x.name+(x.sure===false?' ?':'');if(x.tip)e.title=x.tip;d.appendChild(e)});
+    b.append(s,d);b.onclick=()=>{pfSel=i;pfShow();pfDraw()};w.appendChild(b);
+  });
+  // Karte: gewählter Weg zuletzt, liegt damit oben
+  const pts={},lines=[];
+  pf.rx.map((r,i)=>i).sort((a,b)=>(a===pfSel)-(b===pfSel)).forEach(i=>{
+    const on=i===pfSel;let last=null,gap=false;
+    pfChain(pf.rx[i]).forEach((x,k)=>{
+      if(x.lat===undefined){gap=true;return}
+      const key=x.self?'self':x.id,p=pts[key]||(pts[key]={x:mercX(x.lon),y:mercY(x.lat),name:x.name,self:x.self});
+      if(on){p.on=true;if(!x.self)p.no=pf.own?k:k+1}
+      if(last)lines.push({a:last,b:p,on,gap});
+      last=p;gap=false;
+    });
+  });
+  if(pfSelfPos()&&!pts.self)pts.self={x:mercX(pf.self.lon),y:mercY(pf.self.lat),name:pf.self.name,self:true};
+  pfMap.pts=Object.values(pts);pfMap.lines=lines;
+  $('pfMapBox').hidden=!pfMap.pts.length;
+  pfNote();
+}
+async function pfOpen(seq,text){
+  $('pfMsgTxt').textContent=text;$('pfInfo').textContent='Lade …';$('pfWays').innerHTML='';$('pfNote').textContent='';$('pfMapBox').hidden=true;
+  if(!$('pfDlg').open)$('pfDlg').showModal();
+  try{
+    const r=await fetch('/api/path?s='+seq,{cache:'no-store'}),j=await r.json();
+    if(!r.ok)throw new Error(j.error||('Fehler '+r.status));
+    pf=j;pfSel=0;pfMap.failed=false;
+    $('pfInfo').textContent=!j.rx.length?(j.own?'Noch hat das Gateway keinen Repeater gehört, der diese Nachricht weitergibt.':'Kein Pfad vorhanden: Die Nachricht kam nicht als Flood an.'):
+      (j.own?'Selbst gesendet. Gehörte Weitergaben: ':'Empfangen: ')+j.total+'-mal'+(j.total>j.rx.length?', gespeichert sind die ersten '+j.rx.length:'')+'.';
+    pfShow();pfFit();
+  }catch(e){$('pfInfo').textContent=e.message}
+}
+$('pfClose').onclick=()=>$('pfDlg').close();
+$('pfDlg').onclick=e=>{if(e.target===$('pfDlg'))$('pfDlg').close()};
 
 /* ---------- Sensormeter ---------- */
 // Standardtexte wie in src/SmConfig.cpp (nur als Platzhalter angezeigt; leer = Standard)

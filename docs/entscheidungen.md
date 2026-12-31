@@ -1099,3 +1099,26 @@ den V4-Werten) ist zu messen: Start, Weboberfläche mit mehreren Reitern, Sensor
 0.15.0 gibt es nur für den V3, Status `untested` in Web-Flasher und GitHub-Release (Pre-release). V4/V4-R8 bauen
 weiter mit vollem Umfang, bekommen aber keine 0.15.0. Der Flasher erkennt „ohne PSRAM + 8 MB Flash“, das trifft auch
 auf andere S3-Boards zu, daher Pflicht-Häkchen „V3“ vor dem Schreiben. Er bietet je Board nur vorhandene Versionen an.
+
+## E53 – Paketpfad je Kanalnachricht mit OpenStreetMap-Karte, 500 Nachrichten (2026-12-31, User: „erhöhe den kanalspeicher auf 500 nachrichten, dafür dann die möglichkeit per klick auf einem Symbol die pfad ansicht zu öffnen (können wir die Daten in open street map projezieren)“), 0.16.1 (0.16.0 war nur Teststand)
+
+- **Basis `main`** (0.14.0/0.15.0), bewusst ohne die Akku-Erkennung aus 0.14.1. Nur V4/V4-R8, die Lite-Variante hat kein
+  PSRAM: dort weder Pfade noch Symbol, der Kanalspeicher bleibt bei 30.
+- **Kanalspeicher 500** statt 200 Nachrichten (ca. 136 KB PSRAM), dazu Pfade (ca. 156 KB) und Verzeichnis (ca. 14 KB).
+- **Alle Wege, nicht nur der erste:** `logRx` sieht auch die Wiederholungen, die MeshCore danach verwirft. Zuordnung über
+  den Paket-Hash (ohne Pfad gerechnet), bis zu 4 Wege je Nachricht, weitere werden nur gezählt. Bei selbst gesendeten
+  Nachrichten sind es die Echos: welche Repeater sie weitergegeben haben.
+- **Verzeichnis** (`PathLog`/`PathBook`): bis zu 256 gehörte Repeater/Rooms mit Name und Position aus dem Advert. Adverts
+  kommen selten, daher nach `/gwnodes.bin` gesichert, höchstens stündlich und nur bei Änderungen.
+- **Import (0.16.1, User: „sichere ihre bekannten repeater, ergänze die position“):** `GET/POST /api/path/nodes`, Zeilen
+  `<12 Hex>;<Typ>;<Breite>;<Länge>;<Name>`. Selbst gehörte Adverts haben Vorrang, importierte fliegen zuerst raus.
+  Positionen aus map.meshcore.io ergänzt ein Skript am PC (21 MB Liste, für den Browser per CORS gesperrt).
+- **Nie raten:** Passen mehrere Repeater zu einer Kennung, steht dort „mehrdeutig“ und die Karte lässt die Stelle aus
+  (gestrichelt). Bei 1-Byte-Kennungen bleibt auch ein einzelner Treffer mit „?“ markiert.
+- **Karte ohne Leaflet:** eigene kleine Kachelansicht (Verschieben, Zoom, Linien als SVG), damit kein fremdes Skript
+  nachgeladen wird. Die Kartenbilder holt der **Browser** direkt von `tile.openstreetmap.org`, erst beim Öffnen der
+  Ansicht; OpenStreetMap sieht dabei die IP-Adresse und den Kartenausschnitt. Ohne Internet bleiben Pfadkette und Linien.
+- `GET /api/path?s=<Sequenz>` (Web-Login).
+- **Grenzen:** Der Absender steht nicht im Paket, die Karte beginnt beim ersten Repeater. Pfade liegen wie die
+  Nachrichten nur im RAM. `logRx` rechnet je Kanalpaket einen SHA-256 mehr im Empfangsweg, deshalb Empfangsvergleich
+  gegen 0.14.0 vor einer Freigabe (hw-testplan §18).

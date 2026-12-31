@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.14.0, MeshCore 1.19.0 (0.13.0 zurückgezogen, siehe §7).
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.14.0 (bewährt) und 0.16.1 (in Test), MeshCore 1.19.0 (0.13.0 zurückgezogen, siehe §7).
 
 **Inhalt**
 
@@ -236,7 +236,7 @@ Nach dem Einrichten über **Überwachung → Regel → Test** prüfen, ob die Me
 |---|---|
 | **Status** | Knoten, Funk (Rauschpegel, letzte RSSI/SNR), Paketzähler, WLAN, Chiptemperatur, **Akku**, Heap und PSRAM (mit Tiefststand), **Nachbarn** |
 | **Konsole** | [Offizielle MeshCore-CLI](https://docs.meshcore.io/cli_commands/) (`get …`, `set …`, `neighbors`, `advert`, `region …`), auch für **andere Repeater per Funk** (Fernkonsole, siehe unten). Kritische Befehle (z. B. `erase`) fragen nach. |
-| **Kanäle** | Kanäle anlegen (Hashtag, privat mit Schlüssel aus der App, Public), Nachrichten lesen und senden. Max. 8 Kanäle. |
+| **Kanäle** | Kanäle anlegen (Hashtag, privat mit Schlüssel aus der App, Public), Nachrichten lesen und senden, Pfadansicht (ab 0.16.1, siehe unten). Max. 8 Kanäle. |
 | **Überwachung** | Sensormeter im LAN, Regeln mit Grenzwert, Hysterese und Entwarnung; Ping-Ziele; Chiptemperatur und – mit Akku – Akkuspannung als „Gateway (intern)“. Meldungen gehen in den gewählten Kanal, auf Wunsch „aktiv bis bestätigt“ (siehe unten). |
 | **Pakete** | Live-Mitschnitt der empfangenen/gesendeten Pakete |
 | **Einstellungen** | MeshCore-Einstellungen, Empfehlung, Regionen, Admin-Passwort, Backup |
@@ -336,6 +336,20 @@ senden. Der Zugriff läuft über einen eigenen API-Schlüssel, nicht über das A
 - Die Übertragung ist unverschlüsselt (HTTP), wie die ganze Weboberfläche: nur im eigenen Netz verwenden. Der
   Schlüssel ist nicht im Backup; nach einer Wiederherstellung neu erzeugen.
 
+**Pfadansicht** (ab 0.16.1, nicht V3 Lite): Das Symbol hinter einer Kanalnachricht zeigt, über welche Repeater sie kam.
+
+- Jede Zeile ist ein Empfang derselben Nachricht, der erste oben. Anklicken hebt den Weg auf der Karte hervor. Gespeichert
+  sind bis zu 4 Wege je Nachricht, für die letzten 500 Nachrichten seit dem Start.
+- Bei selbst gesendeten Nachrichten stehen dort die gehörten Weitergaben („Echo“).
+- **Hex-Kennung statt Name:** Von diesem Repeater wurde noch kein Advert gehört. Das kann Stunden bis Tage dauern; ältere
+  Nachrichten lösen sich danach nachträglich auf. „2 möglich“ heißt: Die kurze Kennung passt zu mehreren Repeatern.
+- **Gestrichelte Linie:** Dazwischen liegt ein Repeater ohne bekannte Position. Der Absender steht nicht im Paket, die Karte
+  beginnt deshalb beim ersten Repeater. Das Gateway selbst braucht eine Position in den Einstellungen.
+- **Datenschutz:** Die Kartenbilder lädt der Browser beim Öffnen direkt von OpenStreetMap. Das Gateway selbst sendet nichts.
+- **Verzeichnis sichern und einspielen:** `GET /api/path/nodes` liefert die bekannten Repeater als Text, `POST` mit dem Feld
+  `nodes` übernimmt Zeilen `<12 Hex des Schlüssels>;<2 Repeater, 3 Room>;<Breite>;<Länge>;<Name>`. Selbst gehörte Einträge
+  haben Vorrang. Beispiel: `curl --digest -u admin --data-urlencode nodes@repeater.txt http://<gateway>/api/path/nodes`
+
 **Private Kanäle** aus der App übernehmen: In der App den Kanal teilen bzw. den Schlüssel anzeigen (32 Hex-Zeichen)
 und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
 
@@ -359,6 +373,9 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
     (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
     installiert hat, spielt 0.14.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
+  - **in Test 0.16.1** (Pfadansicht mit OpenStreetMap, 500 Kanalnachrichten; V4-R8 nicht auf Hardware getestet):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.1/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.1/r8/firmware.bin)
   - **ungetestet 0.15.0**, nur für den V3 (Lite, ohne Karten-Eintrag; lief noch auf keinem echten Gerät):
     [V3 Lite](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.15.0/v3/firmware.bin)
   - **bewährt 0.14.0** (MeshCore 1.19.0, zwei Abstürze behoben; V4-R8 nicht auf Hardware getestet):

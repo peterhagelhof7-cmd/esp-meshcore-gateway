@@ -10,7 +10,7 @@ LogBuffer alert_log(15);
 #else
 LogBuffer console_log(150);
 LogBuffer packet_log(300);
-LogBuffer channel_log(200);
+LogBuffer channel_log(500);   // ca. 136 KB PSRAM; so viele Pfade hält path_log (E53)
 LogBuffer alert_log(100);
 #endif
 
@@ -25,17 +25,19 @@ bool LogBuffer::begin() {
   return _lines != nullptr && _lock != nullptr;
 }
 
-void LogBuffer::push(char type, uint32_t epoch, const char* text) {
-  if (!_lines) return;
+uint32_t LogBuffer::push(char type, uint32_t epoch, const char* text) {
+  if (!_lines) return 0;
   xSemaphoreTake(_lock, portMAX_DELAY);
   Line& l = _lines[_nextSeq % _cap];
-  l.seq = _nextSeq++;
+  uint32_t seq = _nextSeq++;
+  l.seq = seq;
   l.uptimeMs = millis();
   l.epoch = epoch;
   l.type = type;
   strlcpy(l.text, text ? text : "", sizeof(l.text));
   xSemaphoreGive(_lock);
   if (_mirror) _mirror(type, text ? text : "");
+  return seq;
 }
 
 void LogBuffer::pushLines(char type, uint32_t epoch, const char* text) {

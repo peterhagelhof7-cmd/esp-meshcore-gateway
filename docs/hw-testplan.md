@@ -255,3 +255,16 @@ bestätigt, [-] = entfallen. Befunde und Fixes: `docs/entscheidungen.md` E29.
   (Einzelwerte). Ursache offen (Feiertagsverkehr oder Firmware), Gegenprobe mit 0.12.0 nicht gemacht.
   **Freigabe als bewährt durch den User am 2026-12-27.**
 - [ ] V4-R8: nur gebaut, nicht auf Hardware getestet
+
+## 18. 0.16.1 Paketpfade (E53)
+
+- [x] 15-min-Kurztest auf .77.4 (2026-12-31, 0.16.0, OTA von 0.14.1): recv 42, err 0, kein Neustart, Einstellungen gleich, PSRAM frei
+  1,51 MB. Vergleich dort: 0.14.0 72 in 15 min, 0.14.1 im Schnitt 32 über 30 h. 6 Nachrichten, alle mit Pfad, Hop-Zahl passt;
+  Namen/Positionen noch 0 von 33, weil das Verzeichnis leer beginnt
+- [x] Kurztest auf .79.5 (2026-12-31, OTA von 0.14.0), Stand bei der Veröffentlichung nach 11 min: recv 6, err 5, kein Neustart,
+  nicht taub (0.14.0 dort im Schnitt über 99 h: 6,5 / 5,7 je 15 min). Import von 24 Repeatern mit Position übernommen
+- [ ] Pfade am Gerät: Hop-Zahl passt zur Nachricht, Namen erscheinen, sobald Adverts gehört wurden
+- [ ] Verzeichnis übersteht einen Neustart (frühestens 10 min nach dem Start gesichert)
+- [ ] Eigene Nachricht: Echos der Repeater erscheinen
+- [ ] Karte im echten Browser: Kacheln, Verschieben, Zoom, Handy
+- [ ] Vor einer Freigabe: Empfangsvergleich gegen 0.14.0 auf .79.5 (60 min) und 24-h-Lauf

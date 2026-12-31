@@ -21,6 +21,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   for (const v of views) { await p.evaluate(v => document.querySelector('[data-v="' + v + '"]').click(), v); await sleep(900); }
   check('alle Reiter geöffnet', views.length > 3, views.join(','));
   check('Karten-Abschnitt ausgeblendet', await p.$eval('#mapSec', e => e.hidden));
+  check('kein Pfad-Symbol (E53)', await p.$$eval('.pf', e => e.every(x => getComputedStyle(x).display === 'none')));
   check('keine Karten-Abfrage', !urls.some(u => u.includes('mapupload')));
   check('TX-Hinweis für V3', (await t('#fb_tx small')).startsWith('Heltec V3 ohne PA'), await p.evaluate(() => document.querySelector('#fb_tx small').textContent));
   check('Keine JS-Fehler', !errors.length, errors.join('; '));

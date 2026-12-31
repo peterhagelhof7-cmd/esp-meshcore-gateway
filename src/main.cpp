@@ -19,6 +19,7 @@
 #include "EventLog.h"
 #include "GatewayConfig.h"
 #include "LogBuffer.h"
+#include "PathLog.h"
 #include "MeshActions.h"
 #include "Profile.h"
 #include "RemoteAdmin.h"
@@ -80,6 +81,9 @@ void setup() {
   packet_log.begin();
   channel_log.begin();
   alert_log.begin();
+#ifndef GATEWAY_LITE
+  path_log::begin();        // Paketpfade (E53)
+#endif
   cli_bridge::begin();
   remote::begin();          // Fernzugriff auf andere Repeater (E42)
   mesh_actions::begin();
@@ -113,6 +117,9 @@ void setup() {
   setenv("TZ", NetworkManager::TZ_RULE, 1);
   tzset();
   event_log::begin();
+#ifndef GATEWAY_LITE
+  path_log::loadNodes();
+#endif
   coredump::begin();   // Speicherabzug vom letzten Absturz ins Log (E49)
   console_log.setMirror([](char t, const char* s) {
     // Befehl und Antwort kommen nacheinander aus dem loopTask. Antworten auf
@@ -265,6 +272,9 @@ void loop() {
   }
   network.loop();
   event_log::loop();
+#ifndef GATEWAY_LITE
+  path_log::loop();
+#endif
   web_ui::loop();
   ota_update::loop();
   if (network.takeTimeSynced()) {

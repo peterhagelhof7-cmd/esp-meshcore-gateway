@@ -6,6 +6,7 @@ in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 
 Aktuelle bewährte Version: **0.14.0** (auf Basis von MeshCore **repeater-v1.19.0**),
 für Heltec WiFi LoRa 32 V4 und V4-R8.
+**In Test:** 0.16.1 mit Pfadansicht auf OpenStreetMap (V4 und V4-R8, siehe unten).
 **Ungetestet:** 0.15.0 nur für den Heltec WiFi LoRa 32 **V3** (Lite-Variante, siehe unten).
 Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
 
@@ -20,6 +21,7 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
 **Kanäle**
 - Gruppenkanäle (öffentlich, Hashtag oder eigener Schlüssel) anlegen, Nachrichten lesen und senden
 - Senden mit Region (Scope), Anzeige von SNR und Hops
+- Pfad jeder Kanalnachricht: über welche Repeater sie kam, als Kette und auf der Karte (ab 0.16.1)
 
 **Überwachung und Alarme**
 - Sensormeter im LAN abfragen, Regeln mit Grenzwerten, Meldung in einen MeshCore-Kanal
@@ -69,6 +71,21 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
   Zeit kamen dort weniger Pakete an als zuvor mit 0.12.0 (10 statt 25 je 15 Minuten); ob das am Feiertagsverkehr oder an der
   Firmware liegt, ist nicht geklärt. Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**.
 
+## Neu in 0.16.1
+
+- **Pfadansicht:** Hinter jeder Kanalnachricht öffnet ein Symbol den Weg, den sie genommen hat: Repeater für Repeater mit
+  Laufzeit, SNR und RSSI. Kam die Nachricht mehrfach an, sind bis zu 4 Wege gespeichert und einzeln wählbar. Bei selbst
+  gesendeten Nachrichten siehst du, welche Repeater sie hörbar weitergegeben haben.
+- **Auf OpenStreetMap:** Die Wege erscheinen auf einer Karte, soweit die Positionen der Repeater bekannt sind. Die
+  Kartenbilder lädt der **Browser** beim Öffnen der Ansicht direkt von OpenStreetMap, das dabei die IP-Adresse und den
+  Kartenausschnitt sieht. Ohne Internet bleibt die Kette sichtbar.
+- **Verzeichnis gehörter Repeater:** Namen und Positionen kommen aus den Adverts und überstehen einen Neustart (bis zu
+  256 Einträge). Es beginnt leer, bis dahin stehen dort Kennungen wie `A1B2C3`. Passt eine Kennung zu mehreren Repeatern,
+  wird das angezeigt und nicht geraten. Eine Liste lässt sich per HTTP einspielen (Admin-Handbuch §6).
+- **Kanalspeicher 500 statt 200 Nachrichten** (weiterhin nur bis zum nächsten Neustart).
+- **Teststand:** Kurztests auf zwei Heltec V4 bestanden, ein Dauerlauf steht noch aus. Die Variante **V4-R8 ist nur
+  gebaut, nicht auf Hardware getestet**. Für den V3 (Lite) gibt es keine 0.16.1, ihm fehlt der Speicher für die Pfade.
+
 ## Neu in 0.15.0 (nur Heltec V3, ungetestet)
 
 - **Lite-Variante für den Heltec WiFi LoRa 32 V3.** Der V3 hat kein PSRAM, deshalb sind die Protokoll-Puffer kleiner
@@ -77,7 +94,7 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
   Dauerbetrieb reicht, ist offen. Nur zum Ausprobieren; Rückmeldungen gern als GitHub-Issue.
 - **Sendeleistung:** voreingestellt 22 dBm (ca. 160 mW, der V3 hat keinen Zusatzverstärker). Antenne vor dem Einschalten
   anschrauben und die erlaubte Leistung prüfen.
-- **Für V4 und V4-R8 gibt es keine 0.15.0** und keine Lite-Variante; dort ist 0.14.0 die aktuelle Version.
+- **Für V4 und V4-R8 gibt es keine 0.15.0** und keine Lite-Variante; dort ist 0.14.0 die bewährte Version.
 
 ## 0.13.0 zurückgezogen (2026-12-04)
 

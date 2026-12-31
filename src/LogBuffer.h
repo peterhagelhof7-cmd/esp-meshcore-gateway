@@ -30,7 +30,8 @@ public:
   typedef void (*Mirror)(char type, const char* text);
   void setMirror(Mirror m) { _mirror = m; }
 
-  void push(char type, uint32_t epoch, const char* text);
+  // Rückgabe: Sequenz der neuen Zeile, 0 = kein Speicher.
+  uint32_t push(char type, uint32_t epoch, const char* text);
   // Wie push(), teilt aber an Zeilenumbrüchen und zu langen Zeilen in
   // mehrere Einträge.
   void pushLines(char type, uint32_t epoch, const char* text);
