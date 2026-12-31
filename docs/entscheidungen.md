@@ -1122,3 +1122,10 @@ auf andere S3-Boards zu, daher Pflicht-Häkchen „V3“ vor dem Schreiben. Er b
 - **Grenzen:** Der Absender steht nicht im Paket, die Karte beginnt beim ersten Repeater. Pfade liegen wie die
   Nachrichten nur im RAM. `logRx` rechnet je Kanalpaket einen SHA-256 mehr im Empfangsweg, deshalb Empfangsvergleich
   gegen 0.14.0 vor einer Freigabe (hw-testplan §18).
+
+## E54 – Projektname und GitHub-Links in der Weboberfläche (2026-12-31, User: „Projektname in die Kopfzeile mittig, klick darauf sollte zum github des projektes führen, unter system bei der Firmware update auch ein link zum github“), 0.16.2
+
+- Kopfzeile: Gerätename links, Projektname mittig, Verbindung rechts; auf schmalen Bildschirmen steht der Projektname in
+  einer eigenen Zeile darüber.
+- Alle drei Varianten, auch V3 Lite. Ohne Test am Gerät veröffentlicht (User: „nur kosmetik“), deshalb Status `untested`.
+  Beachten: Die Taubheit aus hw-testplan §16 hing an der Lage des Codes im Flash, nicht am Inhalt der Änderung.

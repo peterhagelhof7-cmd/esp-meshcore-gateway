@@ -14,8 +14,12 @@ static const char INDEX_HTML[] = R"HTML(<!doctype html>
 @media (prefers-color-scheme:dark){:root{--bg:#12151b;--card:#1b2029;--fg:#e6e9ef;--muted:#9aa3b5;--line:#2b3240;--acc:#5aa2f0;--ok:#43c47a;--warn:#e0a53a;--bad:#ef6a5b;--term:#0b0d12}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line);flex-wrap:wrap}
-header h1{font-size:18px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px 16px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-size:22px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;border-radius:6px}
+.brand svg{color:var(--acc);flex:none}.brand:hover{color:var(--acc)}.brand:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
+header h1{font-size:15px;font-weight:500;margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header .pill{justify-self:end}
+@media (max-width:760px){header{grid-template-columns:minmax(0,1fr) auto}.brand{grid-column:1/-1;grid-row:1;justify-self:center;font-size:20px}}
 .pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
 nav{display:flex;gap:4px;padding:0 12px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto}
 nav a{padding:10px 12px;color:var(--muted);text-decoration:none;border-bottom:2px solid transparent;white-space:nowrap}
@@ -92,7 +96,9 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padd
 </style>
 </head>
 <body>
-<header><h1 id="title">MeshCore Gateway</h1><span class="pill" id="wifiPill">…</span></header>
+<header><h1 id="title">MeshCore Gateway</h1>
+<a class="brand" id="brand" href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway" target="_blank" rel="noopener" title="Projekt auf GitHub öffnen"><svg width="30" height="26" viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M7 18.5 13 8M17 8l6 10.5M9 21h12"/><circle cx="15" cy="5" r="3.4"/><circle cx="5" cy="21" r="3.4"/><circle cx="25" cy="21" r="3.4"/></svg>ESP-MeshCore-Gateway</a>
+<span class="pill" id="wifiPill">…</span></header>
 <nav>
 <a href="#status" data-v="status">Status</a>
 <a href="#console" data-v="console">Konsole</a>
@@ -481,6 +487,7 @@ pre.out{background:var(--bg);border:1px solid var(--line);border-radius:6px;padd
 </div>
 </form>
 <p class="hint">Nur Dateien mit passendem Gateway-Merkmal werden angenommen (gleiches Board, keine ältere Version). Die neue Firmware muss 60 s stabil laufen, sonst startet automatisch wieder die vorherige.</p>
+<p class="hint">Neue Versionen: <a id="fwRel" href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway/releases" target="_blank" rel="noopener">Firmware-Dateien auf GitHub</a> · <a id="fwRepo" href="https://github.com/peterhagelhof7-cmd/esp-meshcore-gateway" target="_blank" rel="noopener">Projektseite mit Anleitung</a></p>
 </section>
 
 <section style="margin-top:16px">

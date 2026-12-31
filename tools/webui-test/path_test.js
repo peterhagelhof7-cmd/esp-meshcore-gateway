@@ -26,6 +26,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await p.goto('http://127.0.0.1:' + (process.env.MOCK_PORT || 8768) + '/', { waitUntil: 'networkidle0' });
   await p.evaluate(() => postForm('/api/channels', { action: 'add', kind: 'hashtag', name: '#test', key: '', scope: '' }));
   await p.click('nav a[data-v=channels]');
+  const brand = await p.$eval('#brand', e => { const r = e.getBoundingClientRect(); return { t: e.textContent, h: e.href, rel: e.rel, off: Math.abs(r.left + r.width / 2 - document.documentElement.clientWidth / 2) }; });
+  check('Kopfzeile: Projektname mittig, Link zu GitHub', brand.t === 'ESP-MeshCore-Gateway' && brand.h.endsWith('/peterhagelhof7-cmd/esp-meshcore-gateway') && brand.rel === 'noopener' && brand.off < 2, JSON.stringify(brand));
+  check('Firmware-Update: Links zu GitHub', (await p.$eval('#fwRel', e => e.href)).endsWith('/esp-meshcore-gateway/releases') && !!(await p.$('#fwRepo')));
   const until = async (fn, ms = 20000) => { const s = Date.now(); while (Date.now() - s < ms) { if (await fn()) return true; await sleep(200); } return false; };
   const t = s => p.$eval(s, e => e.textContent);
   check('Symbol an jeder Nachricht', await until(async () => (await p.$$('#msgOut .pf')).length >= 4) &&
@@ -84,6 +87,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   mode = 'fail'; await p.setCacheEnabled(false); await open(0);
   check('OSM nicht erreichbar: Hinweis, Linien bleiben', await until(async () => (await t('#pfNote')).includes('nicht erreichbar'), 5000) && (await lines()).length === 2);
   mode = 'ok'; await p.setViewport({ width: 390, height: 800 }); await open(0); if (real) await sleep(3000);
+  await p.evaluate(() => pfDlg.close()); await p.screenshot({ path: out + '/22_kopf_handy.png' });
+  check('Handy: Kopfzeile passt', await p.evaluate(() => document.querySelector('header').scrollWidth <= innerWidth));
+  await open(0);
   check('Handy: nichts ragt heraus', await p.$eval('#pfDlg', d => d.scrollWidth <= d.clientWidth));
   await p.screenshot({ path: out + '/21_pfad_handy.png' });
   check('Keine JS-Fehler', !errors.length, errors.join('; '));

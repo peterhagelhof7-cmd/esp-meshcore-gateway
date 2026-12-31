@@ -1,6 +1,6 @@
 # Admin-Handbuch: MeshCore-Gateway
 
-Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.14.0 (bewährt) und 0.16.1 (in Test), MeshCore 1.19.0 (0.13.0 zurückgezogen, siehe §7).
+Für alle, die ein Gateway aufsetzen und betreiben. Stand: Firmware 0.14.0 (bewährt), 0.16.1 (in Test) und 0.16.2 (ungetestet), MeshCore 1.19.0 (0.13.0 zurückgezogen, siehe §7).
 
 **Inhalt**
 
@@ -373,6 +373,10 @@ und unter Kanäle → „Privat“ mit gleichem Namen und Schlüssel anlegen.
   - **0.13.0 ist zurückgezogen** (2026-12-04): Auf einem Testgerät mit Akku war das Gateway damit praktisch taub
     (keine empfangenen Pakete), Ursache ungeklärt (nicht die Akku-Logik, sondern zeitkritisch im Funkpfad) – siehe README. Wer 0.13.0
     installiert hat, spielt 0.14.0 ein (Einstellungen bleiben; „Akku verbaut“ gibt es dort nicht).
+  - **ungetestet 0.16.2** (wie 0.16.1, dazu Projektname und GitHub-Links; nur am PC geprüft):
+    [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.2/v4/firmware.bin) ·
+    [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.2/r8/firmware.bin) ·
+    [V3 Lite](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.2/v3/firmware.bin)
   - **in Test 0.16.1** (Pfadansicht mit OpenStreetMap, 500 Kanalnachrichten; V4-R8 nicht auf Hardware getestet):
     [V4](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.1/v4/firmware.bin) ·
     [V4-R8](https://peterhagelhof7-cmd.github.io/esp-meshcore-gateway/fw/0.16.1/r8/firmware.bin)

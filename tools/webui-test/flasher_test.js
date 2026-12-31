@@ -156,10 +156,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   s = await state();
   check('V3: Lite-Firmware mit 8 MB geschrieben', s.w.calls.length === 1 && s.w.calls[0].size === '8MB' && JSON.stringify(s.w.calls[0].files) === JSON.stringify(exp('v3', v3rel[0])) && s.flash.includes('HELTEC-V3-LITE'), JSON.stringify(s.w.calls) + ' | ' + s.flash);
   // V4 anschließen, während die reine V3-Version gewählt ist -> springt auf die bewährte V4-Version
+  // (seit 0.16.2 gibt es Versionen für alle Boards, daher gezielt eine ohne V4-Dateien wählen)
+  const only3 = v3rel.find(r => !r.variants.v4);
+  await page.select('#fwSel', only3.version);
   await install({ chip: s3, features: ['Wi-Fi'], psramCap: 2, flashSize: '16MB' });
   await page.click('#btnCheck');
   await waitFor(async () => (await state()).check.includes('LoRa 32 V4'));
-  check('V4 nach V3: Version zurück auf bewährt, V3-Version gesperrt', (await page.$eval('#fwSel', e => e.value)) === def.version && !(await opt()).split(',').includes(v3rel[0].version) && await page.$eval('#v3Wrap', e => e.hidden) && !(await state()).btn, await opt());
+  check('V4 nach V3: Version zurück auf bewährt, V3-Version gesperrt', (await page.$eval('#fwSel', e => e.value)) === def.version && !(await opt()).split(',').includes(only3.version) && await page.$eval('#v3Wrap', e => e.hidden) && !(await state()).btn, await opt());
 
   await page.click('#btnReset');   // trennen, sonst bleibt Prüfen gesperrt
   await sleep(300);

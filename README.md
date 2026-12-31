@@ -7,7 +7,8 @@ in MeshCore-Kanäle, Firmware-Update per Web mit Board-Prüfung und Rollback.
 Aktuelle bewährte Version: **0.14.0** (auf Basis von MeshCore **repeater-v1.19.0**),
 für Heltec WiFi LoRa 32 V4 und V4-R8.
 **In Test:** 0.16.1 mit Pfadansicht auf OpenStreetMap (V4 und V4-R8, siehe unten).
-**Ungetestet:** 0.15.0 nur für den Heltec WiFi LoRa 32 **V3** (Lite-Variante, siehe unten).
+**Ungetestet:** 0.16.2 (wie 0.16.1, dazu Projektname und GitHub-Links in der Oberfläche), auch für den Heltec WiFi LoRa 32
+**V3** (Lite-Variante, siehe unten).
 Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt ist die bewährte.
 
 ## Funktionen
@@ -70,6 +71,15 @@ Im Web-Flasher sind diese und auch ältere Versionen wählbar, vorausgewählt is
 - **Teststand:** Auf einem Heltec V4.3 lief 0.14.0 über 44 Stunden (25.–27.12.) ohne Neustart und ohne Absturz. In dieser
   Zeit kamen dort weniger Pakete an als zuvor mit 0.12.0 (10 statt 25 je 15 Minuten); ob das am Feiertagsverkehr oder an der
   Firmware liegt, ist nicht geklärt. Die Variante **V4-R8 ist nur gebaut, nicht auf Hardware getestet**.
+
+## Neu in 0.16.2
+
+- **Projektname in der Kopfzeile:** steht mittig über der Weboberfläche und führt zur Projektseite auf GitHub.
+- **System → Firmware-Update:** Links zu den Firmware-Dateien und zur Projektseite auf GitHub.
+- **Für alle Boards:** V4, V4-R8 und V3 (Lite). Der V3 bekommt damit denselben Stand wie die anderen, aber weiterhin ohne
+  Pfadansicht und ohne Eintrag in die öffentliche Karte, dafür fehlt ihm der Speicher.
+- **UNGETESTET auf Geräten:** Gegenüber 0.16.1 ist nur die Weboberfläche geändert, geprüft am PC. Auf einem echten V3 oder
+  V4-R8 lief bisher noch keine Version mit diesen Funktionen.
 
 ## Neu in 0.16.1
 
